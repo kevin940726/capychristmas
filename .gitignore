@@ -1,0 +1,15 @@
+# made by `node build.mjs`
+/index.html
+/site/
+
+# tools
+node_modules/
+.wrangler/
+__pycache__/
+*.log
+/tests/out/
+
+# installed skills: skills-lock.json says which
+/.agents/
+/.claude/skills/
+/.claude/settings.local.json

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141b33">
+<title>Capy Christmas</title>
+<meta name="claude:search" content="A one-thumb portrait snowball-fight game in a felt stop-motion look. A deadpan capybara moves around a snowy miniature set: drag to move it, run to where a snowball will land and tap in time to hit it straight back. A perfect hit stops time and sends a big one. Every enemy throws in its own rhythm, red snowballs are for dodging, a boss waits every fifth stage, skills level up and a shareable score card. In Traditional Chinese, English, Korean and Japanese.">
+<!-- Felt puppet and set pictures: AI-generated for this game. Music: made for this game, most of it with Lyria. Footsteps: Kenney, Impact Sounds (CC0). Other sound effects: made for this game. Lettering: Chiron GoRound TC and Jua, SIL Open Font License 1.1, subsets. -->
+<style>
+:root{--paper:#fff6e6;--ink:#4a3022;--red:#d8433b;--redtext:#a5161a;--kraft:#c68f58;--night:#141b33;--water:#1c5660;--yuzu:#f7a823;
+  --font:"Capy","CapyKR","PingFang TC","Noto Sans TC","Microsoft JhengHei","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+/*@font*/
+:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+:lang(ja){word-break:auto-phrase}
+#title{touch-action:none}
+*{box-sizing:border-box;margin:0}
+#load{position:fixed;inset:0;z-index:99;background:#1d2947;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s}#load img{height:115px}#load b{position:relative;width:200px;height:10px;margin-top:22px;border-radius:9px;background:#33456f}#load i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,.02)*100%);border-radius:9px;background:#fff6e6;transition:width .4s}#load i:after{content:'';position:absolute;right:-11px;top:-6px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d9e4f5 70%,#b9c9e4)}#load.off{opacity:0;pointer-events:none}
+html,body{height:100%;background:#1d2947;color:var(--ink);font-family:var(--font);overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;inset:0;display:grid;place-items:center;touch-action:none}
+#frame{position:relative;overflow:hidden;overflow:clip}
+/* beside the game: the same place, out of focus and in the dark, so the eye stays on the framed picture */
+#side,#flk{position:absolute;inset:0;width:100%;height:100%;display:none}#side{filter:blur(4px) brightness(.56) saturate(1);transform:scale(1.03)}
+.wide #side,.wide #flk{display:block}.wide.roomy #frame{border-radius:22px;box-shadow:0 0 0 5px #efe0c4,0 0 0 7px #8d6a45,0 22px 70px 6px rgba(4,8,22,.75)}
+#gl,#c{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y;justify-content:safe center}
+.ov>*,#cards>*{flex-shrink:0} /* on a short phone screen the page scrolls. A card never gets smaller than its own text */
+.ov.on{display:flex}
+.ov.dim{background:rgba(12,17,34,.72)}
+.ov.lock{pointer-events:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--yuzu);outline-offset:3px}
+.btn{background:var(--paper);color:var(--ink);font-weight:900;font-size:22px;padding:13px 44px;border-radius:18px;box-shadow:0 5px 0 #cdb48c,0 10px 22px #1b275066;letter-spacing:.04em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #cdb48c}
+.btn.alt{background:#dfe7f7;color:#2f3f68;box-shadow:0 5px 0 #9eaccd;font-size:16px;padding:10px 18px}
+.btn.alt:active{box-shadow:0 1px 0 #9eaccd}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+/* title */
+#title{justify-content:space-between;gap:6px}
+#label{text-align:center;color:#fff;margin-top:26px}
+#label h1{white-space:nowrap;font-size:min(60px,15cqw,15vw);line-height:.95;font-weight:900;letter-spacing:.01em;color:var(--paper);-webkit-text-stroke:9px #8a5a34;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #5d3a20) drop-shadow(0 8px 14px #1b275088)}
+#label p{font-size:21px;font-weight:900;letter-spacing:.22em;margin:12px 0 0 .22em;color:var(--paper);-webkit-text-stroke:6px #8a5a34;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #5d3a20)}
+#logo{display:block;width:min(350px,92%);margin:0 auto;filter:drop-shadow(0 5px 3px #2a366099)}#title .foot{display:flex;flex-direction:column;align-items:center;gap:13px;width:100%}
+.how{color:#33456f;font-size:15px;font-weight:900;text-align:center;line-height:1.6;text-shadow:0 0 6px #eef3fc,0 0 6px #eef3fc,0 0 12px #eef3fc}
+.best{color:#1f2c55;font-weight:900;font-size:17px;text-shadow:0 0 6px #eef3fc,0 0 6px #eef3fc,0 0 12px #eef3fc;min-height:1.3em}
+.mini{background:rgba(12,17,34,.55);color:var(--paper);border-radius:22px;font-size:14px;font-weight:900;padding:0 16px}
+.lang{display:flex;background:rgba(12,17,34,.55);border-radius:22px;overflow:hidden}.lang button{background:none;color:var(--paper);opacity:.72;font-size:14px;font-weight:900;padding:0 8px;border-radius:22px}.lang button[aria-pressed=true]{background:var(--paper);color:var(--ink);opacity:1}.short .lang button{padding:0 7px}.short #sndBtn{padding:0 12px}
+/* wool fibres and film grain over the whole picture, changing about as often as the puppets do */
+#grain{position:absolute;inset:-90px;pointer-events:none;opacity:.12;animation:grain .72s steps(1) infinite}@keyframes grain{0%{transform:none}25%{transform:translate(61px,-37px)}50%{transform:translate(-48px,71px)}75%{transform:translate(23px,44px)}}@media (prefers-reduced-motion:reduce){#grain{animation:none}}
+#pauseBtn{position:absolute;right:6px;top:calc(4px + env(safe-area-inset-top));width:46px;height:46px;background:none;display:none}
+#pauseBtn.on{display:block}
+#pauseBtn::before{content:"";position:absolute;left:15px;top:14px;width:16px;height:18px;border:solid var(--paper);border-width:0 5px}
+/* draft */
+h2{color:var(--paper);font-size:25px;font-weight:900;text-align:center;text-wrap:balance}
+.sayd{color:var(--paper);opacity:.85;font-size:15px;text-align:center;text-wrap:balance;margin-bottom:4px}
+.card{width:min(330px,100%);text-align:left;background:var(--paper);border-radius:20px;padding:13px 16px 13px 74px;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.card:active{transform:translateY(3px)}
+.card b{display:block;padding-right:62px;font-size:19px;font-weight:900;line-height:1.3}
+.card span{display:block;font-size:14px;line-height:1.45;margin-top:2px}
+.card i{position:absolute;left:13px;top:50%;width:46px;height:46px;margin-top:-23px;background:#ffcf70;color:#7a4312;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:22px}
+.card>i::after,#mine i:not(.no)::after{content:"";position:absolute;inset:2px;border:1.5px dashed #c98f34;border-radius:50%}#mine i{position:relative}.card u{display:flex;gap:4px;margin-top:7px;text-decoration:none}
+.card .cb{color:var(--redtext);font-weight:900;padding-left:30px;position:relative;min-height:24px;display:flex;align-items:center}.card .cb i{left:0;width:24px;height:24px;margin-top:-12px}.card i,#mine i{grid-template:100%/100%}.card i img,#mine i img{width:82%;height:82%;object-fit:contain;display:block}
+.card s,#mine s{width:18px;height:6px;border-radius:3px;background:#e4d6bd}
+.card s.on,#mine s.on{background:#f0a01c}
+.card s.new{background:var(--red)}
+#mine{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin-top:4px}
+#mine p{flex-basis:100%;text-align:center;color:var(--paper);opacity:.75;font-size:13px}
+#mine .go i{outline:3px solid #ff6a5c;outline-offset:2px}#mine .go{opacity:.8}#mine [role=button]{cursor:pointer}
+#mine .hp{display:flex;justify-content:center;gap:3px;opacity:1}#mine .hp b{width:24px;height:24px}#mine .hp img{width:100%;height:100%;object-fit:contain;display:block}#mine .hp .no{opacity:.25;filter:grayscale(1)}
+#mine div{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;width:62px}
+#mine i{width:38px;height:38px;border-radius:50%;background:#ffcf70;color:#7a4312;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px}
+#mine i.no{background:none;border:2px dashed rgba(255,246,230,.35)}
+#mine em{font-style:normal;font-size:11px;line-height:1.15;text-align:center;width:62px;color:var(--paper);opacity:.85;text-wrap:balance}#mine u{display:flex;gap:2px;text-decoration:none}#mine s{width:10px;height:5px;background:rgba(255,246,230,.3)}
+.card em{position:absolute;right:14px;top:14px;font-style:normal;font-size:13px;font-weight:900;color:var(--redtext)}
+.card .top{font-size:14px;color:#7a5f36}.card .top.now{color:var(--redtext);font-weight:900;font-size:14px}
+.card::after,.btn::after{content:"";position:absolute;inset:5px;border:2px dashed #dcc7a2;border-radius:15px;pointer-events:none}.btn{position:relative}.btn.alt::after{border-color:#b7c4e2;border-radius:13px}
+/* the ending is a very short film: they sit, they blink, the giraffe has a drink */
+#end{gap:12px;justify-content:flex-end;padding-bottom:max(7%,28px);background:#1d2947}#bath{position:absolute;inset:0 0 auto;aspect-ratio:9/16;max-height:100%;-webkit-mask:linear-gradient(#000 74%,#0000 97%);mask:linear-gradient(#000 74%,#0000 97%);overflow:hidden}#bath img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:bathJ .36s steps(1) infinite}
+#bath img+img{opacity:0;animation:bathB 7s steps(1) infinite}#bath img+img+img{animation-name:bathC}@keyframes bathJ{50%{transform:translate(.4px,-.3px)}}@keyframes bathB{34%{opacity:1}38%{opacity:0}43%{opacity:1}46%{opacity:0}}@keyframes bathC{62%{opacity:1}84%{opacity:0}}
+#bath s{position:absolute;left:28%;top:52%;width:34%;height:26%;background:radial-gradient(closest-side,#fff7,#fff0);animation:bathS 4.2s steps(26) infinite}#bath s+s{left:44%;top:46%;animation-delay:-1.4s}#bath s+s+s{left:16%;top:44%;animation-delay:-2.8s}@keyframes bathS{0%{opacity:0;transform:none}35%{opacity:1}100%{opacity:0;transform:translate(8%,-120%) scale(1.7)}}@media (prefers-reduced-motion:reduce){#bath *{animation:none!important}}
+#over{gap:14px}#end>*:not(#bath){position:relative}#bath{pointer-events:none}.wish{position:relative;color:#ffd668;font-size:17px;line-height:1.3;text-align:center;text-wrap:balance;margin:-4px 0 0;text-shadow:0 0 3px #1b2750,0 1px 8px #1b2750,0 0 18px #1b2750}.short .wish{font-size:15px;margin:0}#end h2,#end .sayd,.soak{text-shadow:0 0 3px #1b2750,0 1px 8px #1b2750,0 0 18px #1b2750;position:relative}.soak{text-wrap:balance;margin:-4px 0 0;font-size:14px;color:#cfdcf7;font-variant-numeric:tabular-nums;text-align:center;max-width:320px}.ask{background:none;border:0;color:#cfdcf7;font:inherit;font-size:15px;font-weight:700;text-decoration:underline dotted;text-underline-offset:5px;padding:12px 16px;margin:-12px 0 -4px;min-height:44px}.ask[hidden]{display:block;visibility:hidden}
+#receipt{max-width:100%;min-height:0;flex:0 1 auto;height:auto;max-height:calc(100% - 170px);}#tease{margin:0;font-weight:900}#tease:empty{display:none}
+#shareImg{max-width:86%;max-height:70%;cursor:pointer;border-radius:16px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}#shareImg:active{transform:scale(.985)}#shareImg:focus-visible{outline:3px solid #ffd668;outline-offset:4px}
+#shareOv{background:#1d2947}
+#toast{z-index:9;position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.on{opacity:1}#shareOv.on~#toast{bottom:46px}
+#tune{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;font:12px/1.5 ui-monospace,monospace;padding:8px;border-radius:6px;display:none}
+#tune label{display:block}#tune input{width:110px;vertical-align:middle}
+@media (max-height:700px){#label{margin-top:10px}#logo{width:min(300px,80%)}#label p{font-size:17px;margin-top:7px}#title .foot{gap:8px}.how{font-size:13.5px}}
+/* a phone with browser bars above and below leaves about 600 px */
+.short #draft{gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.short #draft h2{font-size:21px;line-height:1.2}.short #draft .sayd{font-size:13px;line-height:1.3;margin:-4px 0 0}
+.short .card{padding:9px 14px 9px 64px;border-radius:17px}.short .card b{font-size:17px;line-height:1.2}.short .card span{font-size:13px;line-height:1.3}.short .card{min-height:64px}.short .card>i{left:11px;width:40px;height:40px;margin-top:-26px}.short .card .cb i{left:0;width:22px;height:22px;margin-top:-11px}.short .card em{top:10px}.short .card u{position:absolute;left:11px;width:40px;top:calc(50% + 18px);margin:0;gap:2px;justify-content:center}.short .card s{width:11px;height:5px}.short .card::after{border-radius:12px;inset:4px}
+.short #draft #mine{gap:2px 4px;margin:0}.short #draft #mine p:not(.hp),.short #draft #mine em{display:none}.short #draft #mine div{min-height:44px;width:56px;gap:3px}.short #draft #mine .hp b{width:20px;height:20px}
+.tiny #draft{gap:6px}.tiny #draft #mine i{width:34px;height:34px}.short #pause{gap:7px;padding-top:10px;padding-bottom:8px}.short #pause h2{font-size:21px}.short #pause .sayd{font-size:13px;line-height:1.35}.short #pause .btn{font-size:19px;padding:9px 38px}.short #pause #mine{margin:0;gap:2px 4px}.short #pause #mine p:not(.hp),.short #pause #mine em{display:none}.short #pause #mine div{min-height:44px;width:54px}.short #opts{gap:3px}.short #over{gap:9px}
+/* volume */
+#opts{display:flex;flex-direction:column;gap:8px;align-items:center;width:min(310px,100%)}.vr{display:flex;align-items:center;width:100%;gap:10px}.vr button{width:84px;flex:none;background:rgba(12,17,34,.55);color:var(--paper);border-radius:22px;font-size:15px;font-weight:900}.vr button[aria-pressed=true]{opacity:.55;text-decoration:line-through}
+.vol{position:relative;flex:1;height:44px;touch-action:none;cursor:pointer;--v:.7}.vol:focus-visible{outline:3px solid var(--yuzu);border-radius:22px}.vol::before{content:"";position:absolute;left:4px;right:4px;top:15px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--yuzu) calc(10px + (100% - 20px)*var(--v)),rgba(255,246,230,.25) 0)}.vol s{position:absolute;top:8px;left:calc((100% - 28px)*var(--v));width:28px;height:28px;border-radius:50%;background:var(--paper);box-shadow:0 3px 0 #cdb48c}
+/* on a short screen the words of the ending go up into the sky, so everybody in the bath can be seen */
+.short #bath{aspect-ratio:auto;height:100%}.short #bath img{object-position:50% 62%}.short #end{justify-content:flex-start;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:16px;gap:7px}.short #end>button{position:relative}.short #soak{margin:0 0 auto}
+#cards{counter-reset:k}.card *,.ov>p,.ov>div{text-wrap:balance}.card{counter-increment:k}.keys .card::before{content:counter(k);position:absolute;left:-7px;top:-7px;width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:900;line-height:24px;text-align:center;box-shadow:0 2px 0 #0006;z-index:1}
+@media (max-height:450px){#logo{width:190px}.how,.best:empty{display:none}#start{font-size:17px;padding:8px 24px}}
+</style>
+</head>
+<body>
+<!--@loader-->
+<div id="stage"><canvas id="side" aria-hidden="true"></canvas><canvas id="flk" aria-hidden="true"></canvas><div id="frame">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="c" role="img" aria-label="Snowball fight"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+  <button id="pauseBtn" aria-label="Pause"></button>
+
+  <div class="ov" id="title">
+    <div id="label"><h1><img id="logo" alt="Capy Christmas"></h1></div>
+    <div class="foot">
+      <div class="how" id="hint" aria-live="polite"></div>
+      <button class="btn" id="start" data-t="start"></button>
+      <div class="best" id="best"></div>
+      <div class="row"><div class="lang"><button data-act="lang" data-l="zh" lang="zh-Hant">中文</button><button data-act="lang" data-l="en" lang="en">English</button><button data-act="lang" data-l="ko" lang="ko">한국어</button><button data-act="lang" data-l="ja" lang="ja">日本語</button></div><button class="mini" id="sndBtn" data-t="vol"></button></div>
+    </div>
+  </div>
+  <div class="ov dim" id="snd"><h2 data-t="vol"></h2><button class="btn alt" id="sndClose" data-t="close"></button></div>
+
+  <div class="ov dim" id="pause">
+    <h2 data-t="paused"></h2><p class="sayd" data-t="how"></p>
+    <button class="btn" id="resume" data-t="resume"></button>
+    <div id="opts"><div class="vr"><button data-mute="m"></button><div class="vol" data-v="m" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><s></s></div></div><div class="vr"><button data-mute="s"></button><div class="vol" data-v="s" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><s></s></div></div>
+    <div class="row"><button class="mini" data-act="fx"></button><button class="mini" data-act="pace"></button></div></div>
+    <button class="mini" id="quit" data-t="quit"></button>
+  </div>
+
+  <div class="ov dim" id="draft">
+    <h2 id="dTitle"></h2><p class="sayd" id="dSub"></p>
+    <div id="cards" style="display:contents"></div>
+    <div id="mine"></div>
+  </div>
+
+  <div class="ov dim" id="end">
+    <div id="bath" aria-hidden="true"></div><h2 data-t="endT"></h2><p class="wish" data-t="wish"></p><p class="sayd" data-t="endS" id="endS" aria-live="polite"></p><p class="soak" id="soak"></p><button class="ask" id="ask" data-t="ask"></button>
+    <button class="btn" id="more" data-t="more"></button>
+    <button class="mini" id="clockout" data-t="clockout"></button>
+  </div>
+
+  <div class="ov dim" id="back">
+    <h2 id="bTitle"></h2><p class="sayd" id="bSub"></p>
+    <button class="btn" id="again" data-t="again"></button>
+    <button class="mini" id="giveUp" data-t="giveUp"></button>
+  </div>
+
+  <div class="ov dim" id="over">
+    <canvas id="receipt" width="720" height="900" role="img"></canvas>
+    <p class="sayd" id="tease"></p>
+    <button class="btn" id="retry" data-t="retry"></button>
+    <div class="row"><button class="btn alt" id="share" data-t="share"></button><button class="btn alt" id="home" data-t="home"></button></div>
+  </div>
+  <div class="ov dim" id="shareOv"><img id="shareImg" alt="" role="button" tabindex="0"><p class="sayd" id="shareSay"></p><button class="btn alt" id="shareClose" data-t="close"></button></div>
+  <div id="toast" role="status"></div>
+  <div id="tune"></div>
+</div></div>
+
+<!--@three-->
+<!--@data-->
+<script>
+'use strict';
+/* ───────── text ───────── */
+const T={
+zh:{lang:'English',late:'太慢！',far:'太遠！',song:'打完整首聖誕歌！',endT:'泡湯囉！',endS:'打完雪仗就是要泡湯，只有雪人不敢下來',soak:t=>`泡了 ${t}！真水豚的紀錄：4:56:36`,rcSoak:t=>`破關！還泡了 ${t} 的湯`,ask:'再揪雪人一次',no:['雪人瘋狂搖頭，怕融化','雪人表示吹冷風就好','雪人說要幫大家顧毛巾','雪人看到熱氣，默默退了一步'],more:'挑戰無盡模式',tl:['過關','無傷','完美反擊'],inrow:'連擊',laneTip:'別站在條紋上，快閃！',tagl:['漂亮！','好準！','水啦！','太神啦！'],swap:s=>`換掉「${s}」`,fullSwap:'技能欄已滿：可以升級，或點下面的技能換掉',perfTip:'圈圈重疊的瞬間點，就是完美反擊',shift:'下班！',pals:n=>`${n} 個朋友來加油`,toBath:(n,a)=>`${a}，再 ${n} 關就能泡湯`,fanTip:'直球飛到面前時點一下！',bath:n=>`再 ${n} 關就能泡湯！${tease(['水快涼了','大家都在等你','雪人幫你佔好位子了','柚子都放好了'])}`,okay:'還行',yzTip:'撿柚子回血！',atTop:n=>`Lv.${n}：`,how:"拖曳移動，跑到雪球落點<br>落下的瞬間點一下，打回去<br>紅色雪球要閃開",dropped:"漏接",soon:"還沒！",again:"再來一次",giveUp:"直接結算",backSub:n=>`從第 ${n} 關繼續，技能都還在。打倒魔王可以再多一次機會`,dash:"助跑！",relRun:"跑到落點，球落下就點！",start:'開打',paused:'暫停',pausedSub:'',resume:'繼續',quit:'回主畫面',retry:'再來一局',share:'分享戰績',home:'回主畫面',close:'關閉',pic:['點圖片分享，長按可以儲存','點圖片複製，長按可以儲存','點圖片就能複製','長按圖片就能儲存','在圖片上按右鍵就能複製'],
+ vol:'音量',vols:['音樂','音效'],nope:n=>`雪人已經拒絕你 ${n} 次`,wish:'Kaipybara 祝你 Capy Christmas！',farther:n=>`破紀錄！多闖了 ${n} 關`,longer:n=>`破紀錄！最高 ${n} 連擊`,fx:['震動：開','震動：關'],pace:['速度：慢','速度：快'],best:s=>`最高分 ${s}`,dare:s=>`挑戰朋友的 ${s} 分`,dareWon:s=>`超越朋友的 ${s} 分了！`,attempt:n=>`第 ${n} 關`,left:n=>`剩 ${n} 隻`,bossTag:n=>`第 ${n} 關 魔王`,incoming:'準備！',ding:'魔王出現！',redNo:'紅色的要閃！',redHint:'紅雪球打不回去，快閃！',lockHint:'揮空了，還沒回神！',
+ multi:n=>`一次打回 ${n} 顆！`,whiff:'太早！',rally:n=>`來回 ${n} 球`,hold:'按住螢幕拖曳，走走看',tapTry:'點一下螢幕，試試頭槌！',ready:'準備好了！',good:'很好！',
+ keys:'方向鍵移動，空白鍵反擊',noGL:'這個瀏覽器沒開 WebGL，沒辦法玩。換個瀏覽器試試吧！',
+ bl:{tree:'聖誕樹活過來了！',giraffe:'太高了，畫面裝不下',chick:'好像混進一隻鴨？',twin:'水豚對決！'},draft:'選擇技能',isNew:'新技能',full:'技能欄已滿，選一個升級',mine:'目前技能',gotYz:'柚子 +1',gotSpud:'威力提升！',zoneIn:'快跑進圈內！',zoneOk:'開始縮圈了！',zoneEnd:'沒地方跑了，打回去！',just:'極限救球！',pair:s=>`跟「${s}」超搭`,tw2:{runway:'又是橫向場地',corridor:'又是狹長場地',diamond:'又是菱形場地',donut:'又有雪山擋路',pile:'又有雪堆擋路',ice:'地面又結冰了',wind:'又颳風了',moon:'又是低重力',flip:'敵人又倒立了',tiny:'敵人又縮小了',twice:'又是雙球收尾',night:'又停電了',volley:'又是雪球連發',redrain:'又下紅雪球雨'},tw:{runway:'橫向場地',corridor:'狹長場地',diamond:'菱形場地',donut:'雪山擋路',stone:['石頭擋路','樹樁擋路','大石頭擋路','禮物擋路','牛奶桶擋路','木桶擋路'],pile:'雪堆擋路',ice:'地面結冰',wind:'颳風了，落點會飄',moon:'低重力',flip:'敵人全部倒立',tiny:'敵人縮小了',twice:'雙球收尾',endless:'無盡模式',night:'停電了！',volley:'雪球連發',redrain:'紅雪球雨'},at:['溫泉旅館','聖誕市集','森林小木屋','小鎮廣場','火車站','露天溫泉'],toSnow:n=>`再 ${n} 關，雪人就肯泡湯`,snowT:'雪人終於下水了！',snowS:'泡起來其實還滿舒服的',plus1:['全程淡定','柚子超穩','毛超蓬'],yours:'換你挑戰！',two:'這次可以選 2 個！',skip:n=>`太強了！直接跳過第 ${n} 關`,odd:'特殊關卡',oddS:s=>`只限下一關：${s}`,oddE:'分數 ×2',draftSub:n=>`下一關：第 ${n} 關`,draftBoss:'下一關打魔王！',clearT:'打贏山寨水豚了！',clearS:'要見好就收，還是挑戰無盡模式？',clockout:'結算分數',lv:'Lv.',lv2:'',
+ rcOver:'遊戲結束',rcWin:'破關！',rcBy:n=>`敗給${n}`,rcA:'關卡',rcT:'時間',rcP:'完美反擊',rcC:'最高連擊',newBest:'新紀錄！',copied:'圖片已複製',shareText:(s,n,by)=>`Capy Christmas：${by||'遊戲結束'}。第 ${n} 關，${s} 分`,shareClear:s=>`Capy Christmas 破關！${s} 分`},
+en:{lang:'한국어',late:'Too late',far:'Too far',song:'Full carol bonus!',endT:'Bath time',endS:'Everyone hops in, except the snowman.',soak:t=>`In the bath: ${t}. A real capybara once stayed 4:56:36`,rcSoak:t=>`Cleared! Soaked in the bath for ${t}`,ask:'Ask the snowman again',no:['The snowman shakes his head. Way too warm!','The snowman would rather stay frosty.','The snowman offers to hold the towels.','The snowman eyes the steam and steps back.'],more:'Play endless mode',tl:['Stage clear','No yuzu lost','Perfects'],inrow:'combo',laneTip:'Move off the stripes',tagl:['Nice!','Spot on!','Keep going!','On fire!'],swap:s=>`Replaces ${s}`,fullSwap:'Slots full: level up, or tap a skill below to swap',perfTip:'Tap when the rings meet for a perfect',shift:'Nap time',pals:n=>n>1?`Brought ${n} friends to watch`:'Brought a friend to watch',toBath:(n,a)=>`${a}, ${n} stages to the bath`,fanTip:'Tap just before straight shots hit you',bath:n=>n>1?`${n} stages to the bath. ${tease(['The water is nice and warm!','Everyone is saving your spot.','The yuzu are already floating.','The raccoons took all the towels.'])}`:'One stage left to the bath!',okay:'Not bad.',yzTip:'Pick up the yuzu to heal',atTop:n=>`Lv ${n}: `,how:"Drag to run to the mark.<br>Tap as the snowball lands to hit it back.<br>Dodge the red ones.",dropped:"Missed",soon:"Not yet",again:"Try again",giveUp:"See score",backSub:n=>`Retry stage ${n} with all your skills. Beat a boss to earn another try.`,dash:"Run-up",relRun:"Run to the mark, tap as it lands",start:'Play',paused:'Paused',pausedSub:'',resume:'Resume',quit:'Home',retry:'Play again',share:'Share score',home:'Home',close:'Close',pic:['Tap the picture to share it, hold to save','Tap the picture to copy it, hold to save','Click the picture to copy it','Hold the picture to save it','Right-click the picture to copy it'],
+ vol:'Volume',vols:['Music','Sound'],nope:n=>n>1?`The snowman said no ${n} times`:'The snowman said no once',wish:'Kaipybara wishes you a Capy Christmas!',farther:n=>n>1?`${n} stages past your best!`:'1 stage past your best!',longer:n=>`New best combo: ${n} in a row!`,fx:['Shake on','Shake off'],pace:['Speed: slow','Speed: fast'],best:s=>`Best ${s}`,dare:s=>`A friend scored ${s}`,dareWon:s=>`You beat ${s}`,attempt:n=>`Stage ${n}`,left:n=>`${n} left`,bossTag:n=>`Stage ${n} boss`,incoming:'Ready',ding:'Boss',redNo:'Dodge the red ones',redHint:'Dodge red snowballs',lockHint:'Missed! Wait a moment',
+ multi:n=>`${n} at once!`,whiff:'Too early',rally:n=>`Rally ${n}`,hold:'Hold and drag to walk',tapTry:'Tap to headbutt',ready:'Ready',good:'Nice!',
+ keys:'Arrow keys to move, Space to hit back',noGL:'This browser has WebGL turned off, so the game cannot run. Please try another one.',
+ bl:{tree:'The tree just hopped over',giraffe:'Too tall for the screen',chick:'One of them is a duck',twin:'Mirror match'},draft:'Choose a skill',isNew:'New',full:'Slots full: level up a skill',mine:'Your skills',gotYz:'Yuzu +1!',gotSpud:'Power up!',zoneIn:'Get inside the line',zoneOk:'Snow is closing in',zoneEnd:'Nowhere left, hit back!',just:'Just in time',pair:s=>`Goes well with ${s}`,tw2:{runway:'Wide field again',corridor:'Narrow field again',diamond:'Diamond field again',donut:'Center snowbank',pile:'Snow piles again',ice:'Icy floor again',wind:'Windy again',moon:'Low gravity again',flip:'Upside down again',tiny:'Tiny enemies again',twice:'Double throws',night:'Lights out again',volley:'Non-stop throws again',redrain:'Red rain again'},tw:{runway:'Wide field',corridor:'Narrow field',diamond:'Diamond field',donut:'Center snowbank',stone:['Snowy rocks','Tree stumps','Snowy boulders','Presents','Milk churns','Wooden buckets'],pile:'Snow piles',ice:'Icy floor',wind:'Windy, marks drift',moon:'Low gravity',flip:'Upside down',tiny:'Tiny enemies',twice:'Double last throw',endless:'Endless',night:'Lights out',volley:'Non-stop throws',redrain:'Red rain'},at:['The inn','Christmas market','Forest cabin','Town square','Train station','Hot spring yard'],toSnow:n=>`${n} stages until the snowman jumps in`,snowT:'The snowman got in!',snowS:'Warmer than he expected!',plus1:['Stayed chill','Yuzu balanced','Extra fluffy'],yours:'Your turn',two:'Choose two',skip:n=>`Clean sweep! Skipping stage ${n}`,odd:'Special stage',oddS:s=>`Next stage only: ${s[0].toLowerCase()+s.slice(1)}`,oddE:'Double points',draftSub:n=>`Next up: Stage ${n}`,draftBoss:'Boss stage next!',clearT:'You beat the other capybara',clearS:'Stop here, or go endless.',clockout:'Finish and see score',lv:'Lv',lv2:'',
+ rcOver:'Game over',rcWin:'You win!',rcBy:n=>`Last hit by ${n}`,rcA:'Reached',rcT:'Time',rcP:'Perfects',rcC:'Best combo',newBest:'NEW BEST',copied:'Picture copied',shareText:(s,n,by)=>`${by||'Game over'} in Capy Christmas. Stage ${n}, ${s} points.`,shareClear:s=>`I beat the other capybara in Capy Christmas with ${s} points.`},
+ko:{lang:'中文',late:'늦었어!',far:'너무 멀어!',song:'캐럴 한 곡 완주!',endT:'온천 타임!',endS:'눈싸움 뒤엔 역시 온천! 눈사람만 구경 중',soak:t=>`${t}째 입욕 중! 진짜 카피바라 기록은 4:56:36`,rcSoak:t=>`클리어! 온천도 ${t} 즐김`,ask:'눈사람 또 꼬시기',no:['눈사람이 고개를 절레절레','녹을까 봐 무섭대요','수건이나 지키고 있겠대요','김을 보더니 슬쩍 뒷걸음질'],more:'무한 모드 도전',tl:['클리어','노 데미지','완벽 반격'],inrow:'콤보',laneTip:'줄무늬 위는 위험! 피해!',tagl:['나이스!','정확해!','좋았어!','미쳤다!'],swap:s=>`${s} 대신 장착`,fullSwap:'스킬 칸이 꽉 찼어요. 강화하거나 아래 스킬과 교체!',perfTip:'두 원이 겹치는 순간 탭하면 완벽 반격!',shift:'퇴근!',pals:n=>`친구 ${n}마리가 응원 왔어요`,toBath:(n,a)=>`${a} · 온천까지 ${n}스테이지`,fanTip:'직구는 코앞에서 탭!',bath:n=>`온천까지 ${n}스테이지! ${tease(['물 식겠어요','다들 기다리는 중','눈사람이 자리 맡아 놨어요','유자도 띄워 놨어요'])}`,okay:'나쁘지 않네',yzTip:'유자를 주우면 회복!',atTop:n=>`Lv.${n}: `,how:"눈덩이가 떨어질 곳으로 드래그!<br>떨어지는 순간 탭해서 받아치기<br>빨간 눈덩이는 피하기",dropped:'놓쳤다!',soon:'아직!',again:'다시 도전',giveUp:'결과 보기',backSub:n=>`${n}스테이지부터 이어서! 스킬도 그대로. 보스를 잡으면 기회 +1`,dash:'도움닫기!',relRun:'표시된 곳으로 가서 떨어질 때 탭!',start:'시작',paused:'일시정지',pausedSub:'',resume:'계속하기',quit:'메인으로',retry:'한 판 더',share:'점수 공유',home:'메인으로',close:'닫기',pic:['누르면 공유, 길게 누르면 저장돼요','누르면 복사, 길게 누르면 저장돼요','이미지를 클릭하면 복사돼요','이미지를 길게 누르면 저장돼요','이미지를 오른쪽 클릭해서 복사하세요'],
+ vol:'음량',vols:['음악','효과음'],nope:n=>`눈사람한테 ${n}번 거절당함`,wish:'Kaipybara가 행복한 Capy Christmas를 빌어요!',farther:n=>`신기록! ${n}스테이지 더 갔어요`,longer:n=>`최고 콤보 갱신! ${n}콤보`,fx:['흔들림: 켬','흔들림: 끔'],pace:['속도: 느림','속도: 빠름'],best:s=>`최고 점수 ${s}`,dare:s=>`친구 점수 ${s}, 도전!`,dareWon:s=>`친구의 ${s}점을 넘었다!`,attempt:n=>`${n}스테이지`,left:n=>`${n}마리 남음`,bossTag:n=>`${n}스테이지 보스`,incoming:'준비!',ding:'보스 등장!',redNo:'빨간 건 피해!',redHint:'빨간 눈덩이는 못 받아쳐요. 피하세요!',lockHint:'헛스윙! 잠깐 멈춤',
+ multi:n=>`한 번에 ${n}개!`,whiff:'너무 빨라!',rally:n=>`랠리 ${n}회`,hold:'드래그해서 걸어 보세요',tapTry:'탭하면 박치기!',ready:'준비 완료!',good:'좋아요!',
+ keys:'방향키로 이동, 스페이스로 받아치기',noGL:'이 브라우저는 WebGL이 꺼져 있어 게임을 실행할 수 없어요. 다른 브라우저로 열어 주세요.',
+ bl:{tree:'트리가 살아났다!',giraffe:'너무 커서 화면에 안 들어와요',chick:'오리가 한 마리 섞인 것 같은데?',twin:'카피바라 대결!'},draft:'스킬 선택',isNew:'새 스킬',full:'스킬 칸이 꽉 찼어요. 하나를 강화하세요',mine:'내 스킬',gotYz:'유자 +1',gotSpud:'파워 업!',zoneIn:'원 안으로 뛰어!',zoneOk:'원이 좁아진다!',zoneEnd:'도망칠 곳이 없다, 받아쳐!',just:'슬라이딩 세이프!',pair:s=>`${s} 스킬이랑 찰떡`,tw2:{runway:'또 가로로 긴 맵',corridor:'또 좁은 맵',diamond:'또 마름모 맵',donut:'또 가운데 눈산',pile:'또 눈더미',ice:'또 빙판',wind:'또 강풍',moon:'또 저중력',flip:'또 뒤집힌 적',tiny:'또 꼬마 적',twice:'또 마지막은 두 개',night:'또 정전',volley:'또 눈덩이 연사',redrain:'또 빨간 눈덩이 비'},tw:{runway:'가로로 긴 맵',corridor:'좁은 맵',diamond:'마름모 맵',donut:'가운데 눈산',stone:['돌 장애물','그루터기 장애물','바위 장애물','선물 상자 장애물','우유통 장애물','나무통 장애물'],pile:'눈더미 장애물',ice:'빙판 주의',wind:'강풍! 떨어질 곳이 움직여요',moon:'저중력',flip:'뒤집힌 적',tiny:'꼬마가 된 적',twice:'마지막은 두 개',endless:'무한 모드',night:'정전!',volley:'눈덩이 연사',redrain:'빨간 눈덩이 비'},at:['온천 여관','크리스마스 마켓','숲속 통나무집','마을 광장','기차역','노천탕'],toSnow:n=>`눈사람 입욕까지 ${n}스테이지`,snowT:'눈사람이 드디어 들어왔다!',snowS:'막상 들어오니 꽤 좋대요',plus1:['끝까지 무표정','유자 균형 굿','털 뽀송'],yours:'이제 네 차례!',two:'이번엔 스킬 2개!',skip:n=>`너무 쉬웠죠? ${n}스테이지는 건너뛰기!`,odd:'특별 스테이지',oddS:s=>`다음 판만: ${s}`,oddE:'점수 ×2',draftSub:n=>`다음: ${n}스테이지`,draftBoss:'다음은 보스전!',clearT:'짝퉁 카피바라를 이겼다!',clearS:'여기서 끝낼까요, 무한 모드로 갈까요?',clockout:'결과 보기',lv:'Lv.',lv2:'',
+ rcOver:'게임 오버',rcWin:'클리어!',rcBy:n=>`막타: ${n}`,rcA:'도달',rcT:'시간',rcP:'완벽 반격',rcC:'최고 콤보',newBest:'신기록!',copied:'이미지를 복사했어요',shareText:(s,n,by)=>`Capy Christmas: ${by||'게임 오버'}. ${n}스테이지, ${s}점`,shareClear:s=>`Capy Christmas 클리어! ${s}점`},
+ja:{lang:'中文',late:'おそい！',far:'遠すぎ！',song:'1曲ぜんぶ打てた！',endT:'温泉タイム',endS:'みんなでぽかぽか 雪だるまは見てるだけ',soak:t=>`入浴タイム ${t} 本物のカピバラの記録は 4:56:36`,rcSoak:t=>`クリア！ 温泉に ${t} つかったよ`,ask:'雪だるまをもう一度さそう',no:['雪だるまは首をふっている','とけちゃうからムリみたい','足だけでもダメみたい','うらやましそうに見ている','ちょっとだけ近づいてきた！','あっ にげた！'],more:'エンドレスに挑戦',tl:['ステージクリア','ノーダメージ','パーフェクト'],inrow:'コンボ',laneTip:'しましまからはなれて',tagl:['バッチリ！','いいね！','ナイス！','さすが！','すごい！','その調子！'],swap:s=>`「${s}」と入れかえ`,fullSwap:'スキルがいっぱい！ 強化するか 入れかえるスキルを下から選ぼう',perfTip:'輪がぴったり重なったらタップ！',shift:'またね！',pals:n=>`友達が${n}匹 応援にきた！`,toBath:(n,a)=>`${a} 温泉まであと${n}`,fanTip:'まっすぐ来る玉は 当たる直前にタップ',bath:n=>`温泉まであと${n}ステージ！ ${tease(['お湯がわいてきたよ','ゆずもたっぷり入れたよ','アヒルはもう入ってるよ','みんな待ってるよ'])}`,okay:'やるじゃん！',yzTip:'ゆずをひろいに行こう！',atTop:n=>`Lv${n}で `,how:"ドラッグで印まで走ろう<br>雪玉が落ちる瞬間にタップで打ち返そう<br>赤い雪玉はよけよう",dropped:'ミス！',soon:'まだだよ',again:'もう一回',giveUp:'結果を見る',backSub:n=>`ステージ${n}にもう一回挑戦できるよ！ スキルはそのまま！`,dash:'助走！',relRun:'印まで走って 落ちる瞬間にタップ！',start:'スタート',paused:'一時停止',pausedSub:'',resume:'つづける',quit:'タイトルへ',retry:'もう一回',share:'スコアをシェア',home:'タイトルへ',close:'閉じる',pic:['タップでシェア 長押しで保存','タップでコピー 長押しで保存','画像をクリックでコピー','画像を長押しすると保存できるよ','画像を右クリックするとコピーできるよ'],
+ vol:'音量',vols:['音楽','効果音'],nope:n=>`雪だるまに${n}回ことわられた！`,wish:'Kaipybaraよりみんなへ Capy Christmas！',farther:n=>`最高記録を${n}ステージ更新！`,longer:n=>`最大コンボ更新！ ${n}コンボ`,fx:['ゆれ オン','ゆれ オフ'],pace:['スピード ふつう','スピード はやい'],best:s=>`ハイスコア ${s}`,dare:s=>`友達のスコア ${s}`,dareWon:s=>`${s}点を超えた！`,attempt:n=>`ステージ${n}`,left:n=>`残り${n}`,bossTag:n=>`ステージ${n} ボス`,incoming:'よーい',ding:'ボス登場',redNo:'赤はよけて！',redHint:'赤い雪玉は打てない！ よけよう',lockHint:'ミス！ 手の雪をはらってるよ',
+ multi:n=>`${n}個いっきに！`,whiff:'早すぎ！',rally:n=>`ラリー${n}回！`,hold:'ドラッグで歩いてみよう',tapTry:'タップで頭突き！',ready:'準備OK！',good:'その調子！',
+ keys:'矢印キーで移動 スペースで打ち返す',noGL:'このブラウザではWebGLが使えないため、ゲームを起動できません 別のブラウザでお試しください',
+ bl:{tree:'ツリーが動いた！',giraffe:'首がながーい！',chick:'いっぱいいる！',twin:'きみにそっくり！'},draft:'スキルを選ぼう',isNew:'NEW',full:'スキルがいっぱい！ どれかを強化しよう',mine:'スキル',gotYz:'ゆずゲット！',gotSpud:'あつあつ！',zoneIn:'線の中へ！',zoneOk:'雪がせまってくる！',zoneEnd:'もう後がない！ 打ち返せ！',just:'すべりこみセーフ',pair:s=>`「${s}」と相性よし`,tw2:{runway:'また横長コース',corridor:'またせまいコース',diamond:'またひし形コース',donut:'また真ん中に雪山',pile:'また雪山がじゃま',ice:'また足もとがすべる',wind:'また風で印が動く',moon:'また雪玉がふわふわ',flip:'またみんなさかさま',tiny:'またみんなミニサイズ',twice:'また最後は2連続',night:'またまっくら',volley:'また投げまくり',redrain:'また赤だらけ'},tw:{runway:'横長コース',corridor:'せまいコース',diamond:'ひし形コース',donut:'真ん中に雪山',stone:['岩がじゃま','切り株がじゃま','大岩がじゃま','プレゼントがじゃま','ミルク缶がじゃま','木のおけがじゃま'],pile:'雪山がじゃま',ice:'足もとがすべる',wind:'風で印が動く',moon:'雪玉がふわふわ',flip:'みんなさかさま',tiny:'みんなミニサイズ',twice:'最後は2連続で投げる',endless:'エンドレス',night:'まっくら！',volley:'どんどん投げてくる',redrain:'赤だらけ'},at:['温泉旅館','クリスマスマーケット','森のログハウス','町の広場','駅のホーム','露天風呂'],toSnow:n=>`雪だるまがソワソワ あと${n}`,snowT:'雪だるまも入った！',snowS:'ぽかぽかで気持ちよさそう！',plus1:['ポーカーフェイス','ゆずのバランス','がんばったで賞','おまけ'],yours:'次はきみの番！',two:'今回は2つ選べるよ！',skip:n=>`楽勝だったね！ ステージ${n}はスキップ`,odd:'チャレンジ',oddS:s=>`次のステージだけ ${s}`,oddE:'スコア2倍',draftSub:n=>`次はステージ${n}`,draftBoss:'次はボス戦！',clearT:'そっくりカピバラに勝った！',clearS:'ここで終わる？ エンドレスに進む？',clockout:'結果を見る',lv:'Lv',lv2:'',
+ rcOver:'ゲームオーバー',rcWin:'クリア！',rcBy:n=>`最後の一球 ${n}`,rcA:'到達',rcT:'時間',rcP:'パーフェクト',rcC:'最大コンボ',newBest:'自己ベスト更新！',copied:'画像をコピーしました',shareText:(s,n,by)=>`Capy Christmasで${by||'雪玉に当たっちゃった！'} ステージ${n} ${s}点`,shareClear:s=>`Capy Christmasでそっくりカピバラに勝った！ ${s}点`}
+};
+const LANGS=['zh','en','ko','ja'],LI={zh:1,en:3,ko:5,ja:7}; // LI: where a skill keeps its name in that language, the description follows
+const NAMES={ // nobody here says a word
+kid:{zh:'毛帽青蛙',en:'Beanie Frog',ko:'털모자 개구리',ja:'さむがりガエル'},
+elfy:{zh:'疊疊浣熊',en:'Raccoon Stack',ko:'너구리 삼층탑',ja:'なぞのサンタ'},
+duck:{zh:'愛睏鴨',en:'Sleepy Duck',ko:'졸린 오리',ja:'おつかれアヒル'},
+uncle:{zh:'倉鼠精靈',en:'Hamster Elf',ko:'햄스터 요정',ja:'もぐもぐハムスター'},
+snowman:{zh:'倒立雪人',en:'Flipped Snowman',ko:'거꾸로 눈사람',ja:'さかさ雪だるま'},
+faker:{zh:'燈串貓',en:'Tangled Cat',ko:'전구 고양이',ja:'とぼけネコ'},
+curver:{zh:'聖誕圈企鵝',en:'Wreath Penguin',ko:'리스 펭귄',ja:'リースペンギン'},
+croc:{zh:'毛衣鱷魚',en:'Sweater Croc',ko:'스웨터 악어',ja:'まんぷくワニ'},
+orb:{zh:'胖麻雀',en:'Round Sparrow',ko:'뚱뚱한 참새',ja:'まんまるスズメ'},
+fox:{zh:'藏狐',en:'Tibetan Fox',ko:'티베트여우',ja:'チベットスナギツネ'},
+bill:{zh:'鯨頭鸛',en:'Shoebill',ko:'슈빌',ja:'ハシビロコウ'},
+thirty:{zh:'圍巾小雞',en:'Scarf Chick',ko:'목도리 병아리',ja:'でか玉ひよこ'}};
+const ENCORE={ // what the card says when somebody comes back: a second and a third joke each, taking turns
+kid:[['毛帽青蛙又來了','Beanie Frog is back','털모자 개구리 재등장','カエルが起きてきた'],['青蛙還是好冷','Beanie Frog wrapped up warm','개구리는 아직도 춥다','カエルはまだ寒そう']],
+elfy:[['三隻浣熊又擠進同一件外套','Three raccoons, one Santa coat','너구리 셋이 또 한 코트에 쏙','なぞのサンタ ふたたび'],['最下面那隻快撐不住了','The bottom raccoon is working hard','맨 아래 너구리, 한계 임박','足がいっぱい見える…']],
+duck:[['愛睏鴨打著哈欠來了','Sleepy Duck is half asleep','졸린 오리, 하품하며 등장','アヒルがもどってきた'],['愛睏鴨只想回去睡','Sleepy Duck wants to go back to bed','오리는 그냥 자고 싶다','アヒルはちょっと眠そう']],
+uncle:[['臉頰塞滿了雪','The hamster has cheeks full of snow','볼이 눈으로 빵빵','ほっぺに雪がパンパン'],['連禮物都塞進嘴裡了','The hamster stored a present in there','볼에 선물까지 넣었다','ほっぺにプレゼントも！']],
+snowman:[['雪人還在倒立','The snowman is still upside down','눈사람은 아직도 물구나무','雪だるまはまださかさま'],['帽子怎麼戴在腳上？','The snowman wears a hat on its feet','모자를 왜 발에 썼지?','どっちが頭だっけ？']],
+faker:[['貓又被燈串纏住了','Tangled in lights again','또 전구 줄에 엉킨 고양이','ネコがしらんぷり'],['小心假動作！','Watch out for the fake-out throw','속임수 조심!','ネコがよそ見してる']],
+curver:[['聖誕圈拔不下來了','The wreath will not come off','리스가 안 빠진다','リースがぬけない！'],['企鵝很喜歡這個聖誕圈','Wreath Penguin waddles back in','펭귄은 리스가 마음에 든다','リースがお気に入り']],
+croc:[['鱷魚穿著毛衣又來了','Sweater Croc looks extra cozy','스웨터 악어 재등장','ワニはデザートも食べた'],['聖誕毛衣有點緊','That knit sweater is a snug fit','스웨터가 좀 낀다','ワニのおなかがパンパン']],
+orb:[['麻雀又胖了一圈','The sparrow got rounder','참새가 더 동그래졌다','もっと丸くなった！'],['飛不動，用滾的','The sparrow prefers to roll now','못 날아서 굴러옴','スズメがころころ']],
+fox:[['藏狐今天戴了鹿角','Tibetan Fox wore antlers','티베트여우가 사슴뿔을 썼다','キツネはいつもの顔'],['表情還是一樣','Still not impressed','표정은 그대로','やっぱり同じ顔！']],
+bill:[['鯨頭鸛完全沒動過','The shoebill has not moved','슈빌은 한 발짝도 안 움직였다','じーっとこっちを見てる'],['牠一直在看你','Shoebill is staring right at you','계속 쳐다보고 있다','一歩も動いてない！']],
+thirty:[['小雞又扛著雪球來了','Scarf Chick brought a huge snowball','병아리가 또 눈덩이를 들고 왔다','ひよこがまた来た！'],['雪球比小雞還大','Tiny chick, giant snowball','병아리보다 큰 눈덩이','もっと大きい雪玉だ！']]};
+const BOSS={
+tree:{zh:'聖誕樹',en:'Christmas Tree',ko:'크리스마스트리',ja:'クリスマスツリー'},
+giraffe:{zh:'長頸鹿',en:'Giraffe',ko:'기린',ja:'キリン'},
+chick:{zh:'三十隻小雞',en:'Thirty Chicks',ko:'병아리 서른 마리',ja:'ひよこ30羽'},
+twin:{zh:'山寨水豚',en:'Another Capybara',ko:'짝퉁 카피바라',ja:'そっくりカピバラ'}};
+// the last boss comes back in the endless stages, and it is still the same one
+const AGAIN={zh:['山寨水豚','山寨水豚又來了','怎麼又是山寨水豚','山寨水豚不死心'],en:['Another Capybara','The Same Capybara','Still That Capybara','Back Again'],ko:['짝퉁 카피바라','짝퉁 카피바라 재등장','또 짝퉁 카피바라','포기를 모르는 짝퉁'],ja:['そっくりカピバラ','そっくりカピバラ ふたたび','またまたそっくり！','いつものあいつ']};
+const bossName=(k,n)=>k==='twin'&&n>FINAL?AGAIN[lang][Math.min(3,Math.ceil((n-FINAL)/5))]:BOSS[k][lang];
+// what the score card says happened
+const FELL={
+kid:['敗給毛帽青蛙','Snowballed by Beanie Frog','털모자 개구리한테 졌다','さむがりガエルに負けた！','輸給沒去冬眠的青蛙','Beanie Frog skipped hibernation for this','겨울잠 안 잔 개구리한테 졌다','カエルに負けた！ 冬眠してると思ったのに'],
+elfy:['敗給疊疊浣熊','Snowballed by Raccoon Stack','너구리 삼층탑한테 졌다','なぞのサンタに負けた！','被三隻浣熊聯手打趴','Three raccoons in one coat got you','너구리 셋한테 다구리당함','サンタに負けた！ なんかしっぽが見えた'],
+duck:['敗給愛睏鴨','Snowballed by Sleepy Duck','졸린 오리한테 졌다','おつかれアヒルに負けた！','輸給一隻快睡著的鴨子','Beaten by a duck who is half asleep','반쯤 자는 오리한테 졌다','アヒルに負けた！ 今日はもう寝よう'],
+uncle:['敗給倉鼠精靈','Snowballed by Hamster Elf','햄스터 요정한테 졌다','もぐもぐハムスターに負けた！','被臉頰鼓鼓的倉鼠打趴','Hit by a hamster with stuffed cheeks','볼 빵빵한 햄스터한테 졌다','ハムスターに負けた！ ほっぺに雪玉が！'],
+snowman:['敗給倒立雪人','Snowballed by Flipped Snowman','거꾸로 눈사람한테 졌다','さかさ雪だるまに負けた！','輸給一個倒立的雪人','Beaten by a snowman on its head','물구나무 선 눈사람한테 졌다','雪だるまに負けた！ こっちの目が回った'],
+faker:['敗給燈串貓','Snowballed by Tangled Cat','전구 고양이한테 졌다','とぼけネコに負けた！','被貓的假動作騙了','Fooled by the cat fake-out','고양이 속임수에 당했다','ネコに負けた！ よそ見してたくせに'],
+curver:['敗給聖誕圈企鵝','Snowballed by Wreath Penguin','리스 펭귄한테 졌다','リースペンギンに負けた！','被企鵝的變化球三振','Hit by a penguin curveball','펭귄 커브볼에 삼진','ペンギンに負けた！ リースが似合ってた'],
+croc:['敗給毛衣鱷魚','Snowballed by Sweater Croc','스웨터 악어한테 졌다','まんぷくワニに負けた！','輸給穿聖誕毛衣的鱷魚','Beaten by a croc in a cozy sweater','스웨터 입은 악어한테 졌다','ワニに負けた！ 食べられなくてよかった'],
+orb:['敗給胖麻雀','Snowballed by Round Sparrow','뚱뚱한 참새한테 졌다','まんまるスズメに負けた！','被一顆圓滾滾的麻雀打趴','Hit by a very round little sparrow','동글동글한 참새한테 졌다','スズメに負けた！ もふもふだった'],
+fox:['敗給藏狐','Snowballed by Tibetan Fox','티베트여우한테 졌다','チベットスナギツネに負けた！','藏狐贏了，但面無表情','Tibetan Fox did not even blink','여우는 이기고도 무표정','キツネに負けた！ ずっと同じ顔だった'],
+bill:['敗給鯨頭鸛','Snowballed by Shoebill','슈빌한테 졌다','ハシビロコウに負けた！','敗在鯨頭鸛的眼神下','Snowballed by a staring shoebill','슈빌의 눈빛에 졌다','ハシビロコウに負けた！ 目力がすごい'],
+thirty:['敗給圍巾小雞','Snowballed by Scarf Chick','목도리 병아리한테 졌다','でか玉ひよこに負けた！','被比小雞還大的雪球砸中','Hit by a snowball bigger than the chick','병아리보다 큰 눈덩이에 맞았다','ひよこに負けた！ 雪玉が大きすぎる'],
+tree:['敗給聖誕樹','Snowballed by Christmas Tree','크리스마스트리한테 졌다','クリスマスツリーに負けた！','輸給一棵會跳的聖誕樹','Beaten by a hopping Christmas tree','뛰어다니는 트리한테 졌다','ツリーに負けた！ きれいで見とれちゃった'],
+giraffe:['敗給長頸鹿','Snowballed by Giraffe','기린한테 졌다','キリンに負けた！','被從天而降的長頸鹿打趴','Hit by a giraffe from way up high','하늘에서 내려온 기린한테 졌다','キリンに負けた！ 首が長すぎる'],
+chick:['敗給三十隻小雞','Snowballed by Thirty Chicks','병아리 서른 마리한테 졌다','ひよこ30羽に負けた！','被一群小雞圍毆，還有一隻鴨','Outnumbered by chicks and one duck','병아리 떼와 오리한테 졌다','ひよこ30羽に負けた！ かわいいから許す'],
+twin:['敗給山寨水豚','Snowballed by Another Capybara','짝퉁 카피바라한테 졌다','そっくりカピバラに負けた！','水豚對決，山寨的贏了','The other capybara won this round','짝퉁한테 지다니','そっくりさんに負けた！ 自分かと思った']};
+/* Skills. Five slots a run, up to three levels each. The numbers live in SK, next to the rules that use them; the pictures are ic_<key>.
+   key:[max,zhName,zhDesc(value at this level),enName,enDesc,koName,koDesc,jaName,jaDesc] */
+const UPS={
+big:[3,'超大雪球',v=>`完美反擊傷害 ${v} 倍，附近敵人暈眩`,'Mega snowball',v=>`Perfects deal ${v}x damage and stun nearby foes`,'왕눈덩이',v=>`완벽 반격 피해 ${v}배, 주변 적 기절`,'ビッグ雪玉',v=>`パーフェクトで威力${v}倍 隣の敵もよろける`],
+just:[3,'極限救球',v=>'剛趕到落點就反擊，必出大雪球'+(v?`，威力 +${v}`:''),'Just in time',v=>'Tap right as you arrive for a big hit'+(v?`, +${v} power`:''),'슬라이딩 세이프',v=>'도착하자마자 치면 무조건 큰 눈덩이'+(v?`, 위력 +${v}`:''),'すべりこみセーフ',v=>'着いてすぐ打つと大きい雪玉になる'+(v?` 威力+${v}`:'')],
+split:[3,'分裂雪球',v=>`完美反擊時，多射出 ${v} 顆小雪球`,'Split shot',v=>`Perfects throw ${v} extra snowball${v>1?'s':''}`,'분열 눈덩이',v=>`완벽 반격 시 작은 눈덩이 ${v}개 추가 발사`,'おすそわけ',v=>`パーフェクトで小さい雪玉も${v}個飛ぶ`],
+frost:[3,'全場結凍',v=>`完美反擊時，凍住全場敵人 ${v} 秒`,'Deep freeze',v=>`Perfects freeze all enemies for ${v}s`,'꽁꽁',v=>`완벽 반격 시 모든 적 ${v}초 빙결`,'カチコチ',v=>`パーフェクトで敵全員が${v}秒こおる`],
+still:[3,'手感火熱',v=>`完美反擊後，接下來 ${v} 球都是大雪球`,'Hot streak',v=>`After a perfect, your next ${v>1?v+' hits are':'hit is'} big too`,'손맛 폭발',v=>`완벽 반격 후 다음 ${v}개도 큰 눈덩이`,'ぐつぐつ',v=>`パーフェクトの次の${v}個も大きい雪玉`],
+bowl:[3,'雪地保齡球',v=>`打倒的敵人會飛去撞同伴，傷害 ${v}`,'Bowling',v=>`Beaten foes fly into others for ${v} hit${v>1?'s':''}`,'볼링',v=>`쓰러진 적이 날아가 다른 적과 충돌, 피해 ${v}`,'ボウリング',v=>`倒した敵が飛んで隣にぶつかる 威力${v}`],
+hop:[3,'彈彈雪球',v=>`一般雪球命中後，再彈向 ${v} 個敵人`,'Bounce shot',v=>`Normal hits bounce to ${v} more foe${v>1?'s':''}`,'통통 눈덩이',v=>`일반 눈덩이가 ${v}마리에게 더 튕김`,'バウンド',v=>`ふつうの雪玉が${v}回はねて次の敵へ`],
+spud:[3,'烤地瓜',v=>`打倒敵人會掉地瓜，吃了威力提升 ${v} 秒`,'Sweet potato',v=>`Foes drop them. Eat one to hit harder for ${v}s`,'군고구마',v=>`적이 떨어뜨린 군고구마를 먹으면 ${v}초간 위력 증가`,'焼きいも',v=>`倒した敵が落とす 食べると${v}秒パワーアップ`],
+dash:[3,'助跑重擊',v=>`跑越遠，反擊越痛，威力最多 +${v}`,'Dash hit',v=>`Hit harder after a long run, ${v>1?'up to ':''}+${v}`,'도움닫기',v=>`멀리 달려올수록 강해짐, 위력 최대 +${v}`,'助走パワー',v=>`長く走ってから打つと強くなる 最大+${v}`],
+zip:[3,'打完就跑',v=>`反擊後加速 ${v} 秒`,'Hit and run',v=>`Run faster for ${v}s after a hit`,'치고 빠지기',v=>`반격 후 ${v}초간 이동 속도 증가`,'ダッシュ',v=>`打ち返すと${v}秒間 足が速くなる`],
+graze:[3,'驚險閃避',v=>`紅雪球擦身而過，敵人會愣住，下一球威力 +${v}`,'Close call',v=>`Narrowly dodge a red one: stuns the thrower, next hit +${v}`,'아슬아슬',v=>`빨간 눈덩이를 스치듯 피하면 적 기절, 다음 반격 위력 +${v}`,'へっちゃら',v=>`赤をギリギリでよけると敵がひるむ 次の威力+${v}`],
+red:[3,'紅手套',v=>['','完美反擊能打回紅雪球','紅雪球也能直接打回去','打回紅雪球時，砸中全場敵人'][v],'Red mittens',v=>['','Perfect hits send red ones back','Any hit sends red snowballs back','Returned red ones hit all enemies'][v],'빨간 장갑',v=>['','빨간 눈덩이도 완벽 반격 가능','빨간 눈덩이도 그냥 반격 가능','빨간 눈덩이를 반격하면 모든 적에게 명중'][v],'赤い手袋',v=>['','パーフェクトなら赤も打ち返せる','いつでも赤を打ち返せる','赤を打ち返すと全員に飛ぶ'][v]],
+eyes:[3,'新眼鏡',v=>`反擊判定時間 +${v}%`,'New glasses',v=>`${v}% more time to tap`,'새 안경',v=>`반격 판정 시간 +${v}%`,'新しいメガネ',v=>`タップできる時間が${v}%のびる`],
+yuzu:[2,'多一顆柚子',v=>'柚子上限 +1，掉落的柚子會砸向敵人','Extra yuzu',v=>'+1 max yuzu. Lost yuzu hit back at foes','유자 하나 더',v=>'유자 최대치 +1, 떨어진 유자가 적을 공격','ゆず+1',v=>'ゆずが1個ふえる 落ちたゆずは投げた敵に当たる']};
+// the third level of a skill is not just more of it: it changes the rule
+const TOP={
+big:['大雪球會貫穿，再撞一個敵人','rolls on into a second foe','관통해서 한 마리 더 명중','つきぬけてもう1体に当たる'],
+just:['直接算完美反擊','counts as a real perfect hit','완벽 반격으로 인정','パーフェクト扱いになる'],
+split:['小雪球也會彈跳','extra snowballs bounce too','작은 눈덩이도 튕김','小さい雪玉もはねる'],
+frost:['連空中的紅雪球也凍碎','shatters red snowballs in mid-air','날아오는 빨간 눈덩이도 파괴','飛んでくる赤もくだける'],
+still:['完美反擊後，接下來 6 球都是大雪球','after a perfect, your next 6 hits are big','완벽 반격 후 다음 6개도 큰 눈덩이','パーフェクトの次の6個が大きい雪玉'],
+bowl:['最多撞到兩個敵人','knocks into 2 foes','최대 두 마리까지 충돌','2体にぶつかる'],
+spud:['效果持續到被打中為止','boost lasts until you take a hit','맞기 전까지 효과 유지','雪玉をくらうまでずっと強い'],
+dash:['跑好跑滿，必出大雪球','a full run makes it a big snowball','최대로 달리면 무조건 큰 눈덩이','助走MAXで必ず大きい雪玉'],
+zip:['加速時免疫紅雪球','red snowballs miss while you sprint','가속 중엔 빨간 눈덩이 무시','ダッシュ中は赤に当たらない'],
+hop:['每彈一次，傷害更高','each bounce hits harder','튕길 때마다 피해 증가','はねるたびに強くなる'],
+eyes:['反擊範圍也變大','hit from farther away','반격 범위도 증가','もっと遠くから打てる']};
+const SLOTS=5; // pairs that make a new rule
+const COMBO=[['frost','bowl','凍住的敵人倒下，會滑去撞所有人','Frozen foes slide through every enemy','언 적을 쓰러뜨리면 미끄러지며 모두를 들이받아요','凍った敵を倒すと すべって全員にぶつかる'],['big','hop','大雪球也會彈跳','Big hits bounce too','큰 눈덩이도 튕겨요','大きい雪玉もはねる']];
+
+/* ───────── setup ───────── */
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+const Q=new URLSearchParams(location.search),FONT='"Capy","CapyKR","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
+const store={get(k,d){try{const v=localStorage.getItem('capy_'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('capy_'+k,JSON.stringify(v))}catch{}}};
+let lang=store.get('lang',/^zh/i.test(navigator.language||'')?'zh':/^ko/i.test(navigator.language||'')?'ko':/^ja/i.test(navigator.language||'')?'ja':'en');if(!T[lang])lang='en';let L=T[lang];
+// music and sound each have their own level, 0 to 1. At .7 they are as loud as they were mixed
+const vol=store.get('vol2',store.get('mute',false)?{m:0,s:0}:{m:.5,s:.5}),loud=k=>(vol[k]/.5)**1.6;
+let muted=false,calm=store.get('calm',true),shakeOn=store.get('fx',!matchMedia('(prefers-reduced-motion: reduce)').matches);
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+let seed=1;const rng=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pick=a=>a[rng()*a.length|0],mmss=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),fmt=n=>Math.round(n).toLocaleString('en-US');
+const W=390,MID=338;let H=780,SC=1,safeTop=0;
+const TUNE={walk:185,win:.22,lock:1,freeze:1,speed:1}; // win: seconds a tap counts for at stage 1, lock: seconds after a mistake
+
+function resize(){
+  const vw=innerWidth,vh=innerHeight;let w=vw,h=vh;
+  if(w/h>W/640)w=h*W/640;           // never shorter than 640 units
+  if(w/h>W/760&&vh>=760)w=h*W/780;  // roomy desktop gets phone proportions
+  if(h/w>890/W)h=w*890/W;
+  if(vw>w+160&&vh>=700){const k=(vh-44)/vh;w*=k;h*=k}
+  const dpr=Math.min(devicePixelRatio||1,2.5);$('stage').classList.toggle('wide',vw>w+3||vh>h+3);$('stage').classList.toggle('roomy',vw>w+160&&vh>=700);sideKey='';
+  $('frame').classList.toggle('short',h<730);$('frame').classList.toggle('tiny',h<610);$('frame').style.width=w+'px';$('frame').style.height=h+'px';
+  H=h/w*W;SC=w*dpr/W;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const p=document.createElement('div');p.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.append(p);
+  safeTop=(h===vh?parseFloat(getComputedStyle(p).paddingTop)||0:0)*W/w;p.remove();
+  if(world.ok)world.resize(w,h,devicePixelRatio||1);
+}
+/* The scenery beside the game on a wide screen. Painted once for every place and window size; only the flakes move */
+let sideKey='',flakes=[],flkT=0;
+function side(dt){
+  if(!$('stage').classList.contains('wide')||!ART.snow||!ART.snow.img||!run)return;const L=place(),vw=innerWidth,vh=innerHeight,k=L.name+vw+'x'+vh;
+  if(k!==sideKey){sideKey=k;const c=$('side'),x=c.getContext('2d'),hex=n=>'#'+n.toString(16).padStart(6,'0'),a=ART['bg_'+L.name],hz=vh*.66,s=Math.min(Math.max(vw/a.w,vh*.4/a.h),vh*.62/a.h),w=a.w*s,h=a.h*s;c.width=vw;c.height=vh;
+    const q=x.createLinearGradient(0,0,0,hz);q.addColorStop(0,hex(L.sky));q.addColorStop(1,hex(L.fog));x.fillStyle=q;x.fillRect(0,0,vw,vh);
+    const m=ART.snow.img,z=Math.max(vw/m.width,(vh-hz)/m.height);x.drawImage(m,0,hz-8,m.width*z,m.height*z);{const t=x.createLinearGradient(0,hz-8,0,vh);t.addColorStop(0,'rgba(40,54,96,.35)');t.addColorStop(1,'rgba(20,28,60,.75)');x.fillStyle=t;x.fillRect(0,hz-8,vw,vh)}
+    const n=Math.ceil((vw/2-w/2)/w);for(let i=-n;i<=n;i++){x.save();x.translate(vw/2+i*w,hz);if(i%2)x.scale(-1,1);x.drawImage(a.img,-w/2-1,-h+6,w+2,h);x.restore()}
+    const gap=(vw-$('frame').offsetWidth)/2,put=(key,u,y,z,f)=>{const p=ART[key];if(!p)return;x.save();x.translate(u,y);x.scale(f*z,z);x.drawImage(p.img,-p.ox,-p.oy,p.w,p.h);x.restore()},e=vh/300;
+    if(gap>90)for(const s of[-1,1]){const u=t=>vw/2+s*(vw/2-gap*(1-t));put(s<0?L.p.tall2:L.p.tall,u(.86),vh*.84,e*.95,s);put(s<0?L.p.light:L.p.light2,u(.3),vh*.8,e*.8,s);put(s<0?L.p.low:L.p.odd2,u(.55),vh*.97,e*1.05,s)}
+    const f=$('flk');f.width=vw;f.height=vh;flakes=Array.from({length:Math.round(vw*vh/16000)},()=>({x:Math.random()*vw,y:Math.random()*vh,r:1+Math.random()*2.4,v:18+Math.random()*34,p:Math.random()*7}))}
+  if((flkT+=dt)<1/14)return;const d=Math.min(flkT,.2);flkT=0;const f=$('flk').getContext('2d');f.clearRect(0,0,vw,vh);f.fillStyle='rgba(226,234,250,.5)';f.beginPath();for(const o of flakes){o.y+=o.v*d;o.p+=d;if(o.y>vh+4)o.y=-4;const u=o.x+Math.sin(o.p)*9;f.moveTo(u+o.r,o.y);f.arc(u,o.y,o.r,0,7)}f.fill();
+}
+const homeY=()=>212;
+
+/* ───────── audio ───────── */
+let ac=null,musLP,sfxBus,musBus,duck,noiseBuf;
+function audioInit(){
+  if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  try{ac=new A()}catch{return}
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;{const out=ac.createGain();out.gain.value=.4;comp.connect(out).connect(ac.destination)} // after the compressor, or it would pull the level straight back up
+  sfxBus=ac.createGain();musBus=ac.createGain();musLP=ac.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=18000;{const soft=ac.createBiquadFilter();soft.type='highshelf';soft.frequency.value=3600;soft.gain.value=-6;sfxBus.connect(soft).connect(comp)}duck=ac.createGain();{const n=ac.sampleRate*.34|0,ir=ac.createBuffer(2,n,ac.sampleRate),cv=ac.createConvolver(),wet=ac.createGain();for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*5.5)*(i<ac.sampleRate*.008?0:1)}cv.buffer=ir;wet.gain.value=.3;const lo=ac.createBiquadFilter();lo.type='lowpass';lo.frequency.value=3200;sfxBus.connect(lo).connect(cv).connect(wet).connect(comp)}musBus.connect(musLP).connect(duck).connect(comp);applyMute();for(const k in MUSIC)if(!MUSIC[k].len)mLoad(k);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+function applyMute(){if(!ac)return;const t=ac.currentTime;for(const[b,v]of[[sfxBus,.68*loud('s')],[musBus,.5*loud('m')]]){b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(v,t,.02)}}
+function tone(f,{type='sine',v=.2,d=.2,to=0,at=0,bus}={}){
+  if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g).connect(bus||sfxBus);o.start(t);o.stop(t+d+.02);
+}
+function noise({f=1200,q=1,v=.2,d=.1,type='bandpass',at=0,bus}={}){
+  if(!ac||muted)return;const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noiseBuf;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  s.connect(b).connect(g).connect(bus||sfxBus);s.start(t,rnd(.3));s.stop(t+d+.02);
+}
+/* Your streak plays a carol: every snowball you hit back is the next note of "We Wish You a Merry Christmas" (traditional). Drop one and the line starts again; play it to the end for a bonus */
+const SONG=[72,77,77,79,77,76,74,74, 74,79,79,81,79,77,76,72, 72,81,81,82,81,79,77,74, 72,72,74,79,76,77];
+const midi=n=>440*2**((n-69)/12),bend=()=>mNow?mNow.s.playbackRate.value*2**(MUSIC[mNow.k].key/12):1; // the band plays a touch faster in later stages, so everything is tuned to it
+function play1(k,{v=1,rate=1,at=0,cut=0,bus}={}){const b=mBuf[k];if(!ac||muted||!b||b===1)return null;const t=ac.currentTime+at,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.setValueAtTime(v,t);if(cut){g.gain.setTargetAtTime(0,t+cut,.05);s.stop(t+cut+.4)}s.connect(g).connect(bus||sfxBus);s.start(t,b.on||0);return s}
+// console sounds: pulse waves, coarse noise, pitch that moves in steps
+const duty={};function pw(d){return duty[d]||(duty[d]=(()=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=Math.sin(Math.PI*k*d)/k*(1-k/n*.75);return ac.createPeriodicWave(a,b)})())}
+function chip(f,{d=.1,v=.16,q=.25,to=0,arp,at=0,vib=0}={}){if(!ac||muted)return;v*=1.45;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.setPeriodicWave(pw(q));
+  if(arp)arp.forEach((n,i)=>o.frequency.setValueAtTime(f*2**(n/12),t+i*.042));else{const n=Math.max(2,Math.round(d/.014));for(let i=0;i<n;i++)o.frequency.setValueAtTime(to?f*(to/f)**(i/(n-1)):f*(1+(vib&&i%4<2?vib:0)),t+i*.014)}
+  g.gain.setValueAtTime(v,t);for(let i=1;i<=8;i++)g.gain.setValueAtTime(v*(1-i/8)**1.4,t+d*i/8);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+d+.02)}
+let gritBuf=null;function grit(rate,{d=.1,v=.3,to=0,at=0}={}){if(!ac||muted)return;if(!gritBuf||gritBuf.sampleRate!==ac.sampleRate){gritBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const b=gritBuf.getChannelData(0);let x=0;for(let i=0;i<b.length;i++){if(i%8===0)x=Math.random()<.5?-.7:.7;b[i]=x}}
+  const t=ac.currentTime+at,s=ac.createBufferSource(),g=ac.createGain(),k=8/ac.sampleRate,l=ac.createBiquadFilter();s.buffer=gritBuf;s.loop=true;l.type='lowpass';l.frequency.value=7000;s.playbackRate.setValueAtTime(rate*k,t);if(to)s.playbackRate.exponentialRampToValueAtTime(to*k,t+d);
+  g.gain.setValueAtTime(v,t);for(let i=1;i<=6;i++)g.gain.setValueAtTime(v*(1-i/6)**1.5,t+d*i/6);s.connect(l).connect(g).connect(sfxBus);s.start(t,rnd(.5));s.stop(t+d+.02)}
+function bell(n,v=.5,at=0){const f=midi(n)*bend();chip(f,{d:.26,v:v*.27,q:.25,at});chip(f*2,{d:.12,v:v*.1,q:.125,at})}
+// a snowball bursting: a dry crunch of little grains over a soft thump
+let smackAt=-1;
+function smack(v=1,low=95){if(ac&&!muted){const t=ac.currentTime;if(t-smackAt<.05)return;v*=t-smackAt<.2?.6:1;smackAt=t} // a pile of hits is one crunch, not ten
+  for(let i=0;i<6;i++)noise({f:rnd(900,3800),q:.8,v:v*(.5-i*.07),d:.018+i*.006,at:i*.011+rnd(.004)});noise({f:520,v:v*.7,d:.07,type:'lowpass'});tone(low*1.7,{v:v*.5,d:.13,to:low*.55})}
+let sting=null;
+const dip=(to=.5,h=.09)=>{if(!duck||!ac||sting&&ac.currentTime<(duck.until||0))return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(to,t,.012);duck.gain.setTargetAtTime(1,t+h,.12)}; // the band ducks when a snowball lands
+function band(k,low=.22,hold=2.4){if(sting)try{sting.stop()}catch{}sting=play1(stingFor(k),{v:.8,rate:mNow?clamp(mNow.s.playbackRate.value,.94,1.08):1});if(sting&&duck){const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(low,t,.03);duck.gain.setTargetAtTime(1,t+hold,.35);duck.until=t+hold}return sting}
+const PENTA=[0,2,4,7,9],note=n=>261.63*2**((PENTA[(n%5+5)%5]+12*Math.floor(n/5))/12);
+/* Nobody in this game talks, but everybody makes a noise. The Tibetan fox does not */
+function cry(pts,{type='sawtooth',f=1000,q=2.5,v=.3,am=0,at=0}={}){
+  if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),b=ac.createBiquadFilter(),g=ac.createGain(),end=t+pts[pts.length-1][0];
+  o.type=type;o.frequency.setValueAtTime(pts[0][1],t);for(const[s,h]of pts.slice(1))o.frequency.exponentialRampToValueAtTime(h,t+s);b.type='bandpass';b.frequency.value=f;b.Q.value=q;
+  v=Math.min(1,v*.95);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,Math.max(t+.013,end-.05));g.gain.linearRampToValueAtTime(0,end);
+  if(am){const l=ac.createOscillator(),d=ac.createGain(),m=ac.createGain();l.type='square';l.frequency.value=am;d.gain.value=.5;m.gain.value=.5;l.connect(d).connect(m.gain);o.connect(b).connect(m).connect(g);l.start(t);l.stop(end+.02)}else o.connect(b).connect(g);
+  g.connect(sfxBus);o.start(t);o.stop(end+.02)}
+const peep=(at,v=.1)=>{const h=rnd(2900,3700);cry([[0,h],[.03,h*1.18],[.1,h*.8]],{type:'sine',f:3200,q:.7,v,at})};
+const CRY={
+  kid(){for(let i=0;i<6;i++)chip(rnd(880,1300)*(i%2?1.3:1),{d:.035,v:.09,to:rnd(700,900),q:.5,at:i*.055})},
+  elfy(){for(let i=0;i<8;i++){const h=rnd(700,1250);cry([[0,h],[.05,h*1.35]],{type:'square',f:1700,q:1.2,v:.14,at:i*.065+rnd(.02)})}},
+  duck(){const m=rnd(.9,1.12);for(const[i,h]of[[0,345*m],[.19,320*m]].slice(0,Math.random()<.5?1:2))cry([[0,h],[.05,h*1.1],[.15,h*.72]],{f:1100,q:3,v:.6,at:i})},
+  uncle(){cry([[0,1900],[.05,2700],[.13,2100]],{type:'triangle',f:2400,q:1,v:.24});cry([[0,2100],[.06,2900],[.12,2300]],{type:'triangle',f:2400,q:1,v:.2,at:.17})},
+  snowman(){for(let i=0;i<4;i++)noise({f:1500+i*500,q:3,v:.3,d:.05,at:i*.06});tone(196,{type:'triangle',v:.2,d:.4,to:147,at:.2})},
+  faker(){const h=rnd(.88,1.1);cry([[0,400*h],[.1,590*h],[.24,560*h],[.42,330*h]],{type:'triangle',f:1000,q:1.4,v:.3})},
+  curver(){cry([[0,230],[.1,310],[.42,190]],{f:900,q:2,v:.75,am:27})},
+  croc(){cry([[0,92],[.16,74],[.5,52]],{f:260,q:1,v:1,am:21})},
+  orb(){for(const i of[0,.11,.22])peep(i,.13)},
+  fox(){},
+  thirty(){for(const i of[0,.16,.5])peep(i,.13)},
+  bill(){for(let i=0;i<17;i++)noise({f:1050+i%2*260,q:7,v:.9,d:.022,at:i*.042})},
+  tree(){for(let i=0;i<5;i++)chip([2093,2637,2349,3136,2794][i],{d:.07,v:.06,q:.125,at:i*.05});grit(5200,{d:.2,v:.16,to:2600})},
+  giraffe(){cry([[0,82],[.3,104],[1,78]],{f:200,q:1,v:.9})},
+  chick(n=9){for(let i=0;i<n;i++)peep(rnd(.42),.08);CRY.late=setTimeout(()=>S==='play'&&CRY.duck(),620)},
+  twin(){for(const i of[0,.16])cry([[0,880],[.05,1450],[.11,1250]],{type:'triangle',f:1300,q:1,v:.32,at:i})}};
+let cryAt={};
+function voice(k,gap=.8){if(!CRY[k]||time-(cryAt[k]??-9)<gap&&time>=cryAt[k])return;if(time-(cryAt.all??-9)<.35&&time>=cryAt.all)return;cryAt.all=cryAt[k]=time;CRY[k]()}
+const sfx={
+  // a hit back is a crunch, a punch and the next note of the song. A perfect one runs up two octaves
+    good(n){grit(6500,{d:.07,v:.3,to:2200});tone(210,{type:'triangle',v:.42,d:.09,to:75});bell(n+12,.8)},
+  great(n){grit(5200,{d:.2,v:.42,to:700});tone(170,{type:'triangle',v:.6,d:.2,to:38});const f=midi(n)*bend();chip(f,{arp:[0,7,12,19,24],d:.42,v:.2});chip(f*2,{d:.3,v:.07,q:.125,at:.17,vib:.012})},
+  heh(){play1('heh',{v:.5,rate:rnd(.95,1.12)})},
+  nice(){chip(349.2*bend(),{arp:[0,4,7,12,16,19,24],d:.44,v:.19});chip(698.5*bend(),{arp:[0,4,7,12,16,19,24],d:.4,v:.06,q:.125,at:.05})},
+  go(){chip(523.3*bend(),{d:.07,v:.13});chip(698.5*bend(),{d:.07,v:.13,at:.08});chip(1046.5*bend(),{d:.18,v:.14,at:.16})},
+  // every snowball breathes in as it comes and stops dead at the moment to tap. Red ones growl downwards instead
+  whoosh(d,red){if(!ac||muted)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain();s.buffer=noiseBuf;s.loop=true;b.type='bandpass';b.Q.value=red?3:1.6;
+    b.frequency.setValueAtTime(red?700:420,t);b.frequency.exponentialRampToValueAtTime(red?130:2600,t+d);v.gain.setValueAtTime(.002,t);v.gain.exponentialRampToValueAtTime(red?.5:.3,t+d);v.gain.linearRampToValueAtTime(0,t+d+.012);
+    s.connect(b).connect(v).connect(sfxBus);s.start(t,rnd(.3));s.stop(t+d+.03);if(red)tone(150,{type:'sawtooth',v:.07,d:d,to:60})},
+  perfect(){grit(2400,{d:.16,v:.5,to:300});tone(150,{type:'triangle',v:.55,d:.2,to:36});chip(1900,{d:.11,v:.1,to:260,q:.125})},
+  swing(){grit(9000,{d:.07,v:.26,to:4000})},
+  ready(){chip(1047,{d:.05,v:.09});chip(1568,{d:.12,v:.1,at:.05})},
+  deny(){chip(139,{q:.5,d:.05,v:.12});chip(117,{q:.5,d:.07,v:.12,at:.06})},
+  whiff(){chip(370,{q:.5,d:.15,v:.17,to:196});chip(247,{q:.5,d:.32,v:.17,to:82,at:.14});grit(1800,{d:.14,v:.16,to:500})},
+  // paws in snow, five recordings, never the same one twice running; every other step is lighter. On ice only the claws are heard
+  step(odd,pace,ice){let i;do i=Math.random()*5|0;while(i===sfx.was);sfx.was=i;play1('snow'+i,{v:(odd?.15:.4)*(.55+.45*pace)*(ice?.45:1),rate:(ice?1.7:1)*rnd(.92,1.08)})},
+  graze(){chip(1900,{d:.06,v:.05,to:2900,q:.125})},
+  hurt(){grit(2600,{d:.3,v:.42,to:260});tone(180,{type:'triangle',v:.42,d:.28,to:40});chip(620,{q:.5,d:.38,v:.18,to:88});chip(1240,{d:.2,v:.09,to:420,at:.2,q:.125})}, // and the little squeak of a lost yuzu
+  hit(){grit(6000,{d:.15,v:.5,to:900});tone(190,{type:'triangle',v:.6,d:.15,to:42});chip(560,{d:.09,v:.13,to:140,q:.5});dip()},
+  sneeze(){cry([[0,260],[.32,430]],{f:900,q:2,v:.4});noise({f:1800,q:.5,v:.9,d:.28,at:.34});cry([[0,520],[.16,180]],{f:900,q:2,v:.7,at:.34})},
+  plop(){chip(190,{d:.07,v:.13,to:420,q:.5})},
+  toss(){chip(400,{d:.09,v:.1,to:900,q:.5});grit(5000,{d:.06,v:.15})},
+  redToss(){chip(196,{q:.5,d:.09,v:.12,to:150});chip(147,{q:.5,d:.18,v:.14,to:92,at:.09})}, // red ones are heard leaving the hand
+  warn(){for(const i of[0,1,2])chip(i%2?1175:880,{d:.06,v:.075,at:i*.085})},
+  ding(){chip(523,{arp:[0,3,6,9],d:.3,v:.15})},
+  tick(i){const f=midi([72,76,79,84][i]||84)*bend();chip(f,{d:.05,v:.12});chip(f*1.5,{d:.15,v:.13,at:.05})},
+  swat(){chip(260,{d:.1,v:.17,to:760,q:.5});grit(3800,{d:.09,v:.3,to:1200})},
+  stamp(){grit(1500,{d:.2,v:.4,to:300});tone(110,{type:'triangle',v:.45,d:.24,to:32})},
+  freeze(){chip(2093*bend(),{arp:[0,-5,-8,-12,-17,-20,-24],d:.5,v:.075,q:.125});tone(90,{type:'triangle',v:.45,d:.4,to:34})},
+  snowWarn(){for(const i of[0,1,2])chip(784,{q:.25,d:.12,v:.09,to:523,at:i*.15});grit(3000,{d:.5,v:.13,to:9000})},
+  rustle(){for(let i=0;i<7;i++){noise({f:2600+i%2*900,type:'highpass',v:.05+i*.012,d:.09,at:i*.14});tone(i%2?2093:2637,{v:.03+i*.006,d:.16,at:i*.14})}noise({f:700,v:.18,d:.25,at:1.12})},
+  snowRoll(){noise({f:rnd(130,230),v:.55,d:.3,type:'lowpass'})},
+  ui(){chip(660,{d:.04,v:.09});chip(990,{d:.06,v:.09,at:.04})}
+};
+/* Music: written out for this game and played by a small band of real recorded notes (VSCO 2 Community Edition, CC0). The tunes are old carols: O Christmas Tree on the title; God Rest Ye Merry Gentlemen for the tree, the Sugar Plum Fairy for the giraffe, Good King Wenceslas for the chicks, Carol of the Bells for the other capybara.
+   A fight has no tune of its own: you play it. The band asks a line of Deck the Halls when a stage starts and answers when it is cleared.
+   Every place has its own bed. Each file starts and ends with a quarter of a second borrowed from the other end, so the join is never heard whatever the decoder does to the edges */
+const PLACE_TUNE=['play','play2'],BOSS_TUNE={tree:'boss',giraffe:'boss2',chick:'boss3',twin:'final'},bossy=k=>k==='final'||k.startsWith('boss');
+// battle music from an arcade role-playing game, with bells on: a title tune, two for the yards, one for the bosses, one for the last of them, and jingles to match
+const tuneFor=k=>'a_'+(k==='title'||k==='final'?k:bossy(k)?'boss':k==='play2'||k==='play4'?'play2':'play');
+const CLEAR={a_play:'eb',a_play2:'fs',a_boss:'bb',a_final:'g'},stingFor=k=>k==='ding'?'ja_boss':k==='dead'?'ja_dead':k==='won'?'vi_win':'vi_clear_'+(CLEAR[mNow&&mNow.k]||'eb'); // the bells after a stage ring in the key of the tune that is playing
+const mBuf={};let mNow=null;
+function mLoad(k){if(mBuf[k])return;mBuf[k]=1;const s=atob(MUSIC[k].u),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);const done=b=>{if(!MUSIC[k].len){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.012)i++;b.on=Math.max(0,i/b.sampleRate-.002)}mBuf[k]=b};try{const p=ac.decodeAudioData(a.buffer,done,()=>{});if(p&&p.catch)p.catch(()=>{})}catch{}}
+function music(){
+  if(!ac||ac.state!=='running')return;const t=ac.currentTime;musBus.gain.setTargetAtTime((S==='draft'||S==='pause'&&!volT?.24:.5)*loud('m'),t,.15);const k=S==='play'||S==='draft'||S==='pause'?isBoss()&&run.phase!=='clear'&&S!=='draft'?BOSS_TUNE[bossOf(run.stage)]:PLACE_TUNE[(run.leg|0)%2]:'title',tk=tuneFor(k);if(S==='over'&&time-overAt<5.2){if(mNow){mNow.g.gain.setTargetAtTime(0,t,.12);mNow.s.stop(t+1);mNow=null}return}
+  if(S==='pause'&&mNow&&!volT){musLP.frequency.setTargetAtTime(500,t,.05);return}
+  musLP.frequency.setTargetAtTime(S==='play'&&hs>.03&&frz&&frz.t===0?320:S==='draft'?1400:18000,t,S==='draft'?.2:.03);
+  if(muted&&!mNow)return;if(mNow&&mNow.k===tk){mNow.s.playbackRate.setTargetAtTime(k==='title'?1:(1+Math.min(run.stage,25)*.0032),t,.5);return}
+  const b=mBuf[tk];if(!b){mLoad(tk);return}if(b===1)return; // the old one goes on until the new one is ready
+  if(mNow){mNow.g.gain.setTargetAtTime(0,t,k==='title'?.35:.16);mNow.s.stop(t+2)}
+  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+MUSIC[tk].len;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+(bossy(k)?.05:.4));s.connect(v).connect(musBus);s.start(t,.25);mNow={k:tk,s,g:v};if(k==='title')mLoad(tuneFor('play'));else mLoad(tuneFor(bossy(k)?'play':'boss'));
+}
+
+/*@sim*/
+/*@art*/
+/*@world*/
+/*@view*/
+/* ───────── score card ───────── */
+let rcData=null,overAt=-99;
+function drawCard(c,d){
+  const keep=g;g=c.getContext('2d');const w=720,h=900;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+  const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#1b2750');q.addColorStop(.62,'#3b4f86');q.addColorStop(1,'#3b4f86');rr(0,0,w,h,36,q);const bg=ART['bg_'+(d.place||'inn')];
+  g.save();g.beginPath();g.roundRect(0,0,w,h,36);g.clip();if(bg){const m=bg.img,H=560,z=H/m.height;g.drawImage(m,w/2-m.width*z/2,0,m.width*z,H)}{const t=g.createLinearGradient(0,0,0,560);t.addColorStop(0,'rgba(20,28,62,.93)');t.addColorStop(.58,'rgba(20,28,62,.74)');t.addColorStop(1,'rgba(20,28,62,.12)');g.fillStyle=t;g.fillRect(0,0,w,560)}g.fillStyle='#e6ecf6';g.beginPath();g.moveTo(0,520);for(let x=0;x<=w;x+=40)g.lineTo(x,520+Math.sin(x*.021)*7+Math.sin(x*.057)*4);g.lineTo(w,h);g.lineTo(0,h);g.fill();if(ART.snow){g.globalAlpha=.5;g.globalCompositeOperation='multiply';const m=ART.snow.img;g.drawImage(m,0,524,w,w*m.height/m.width);g.globalCompositeOperation='source-over';g.globalAlpha=1}for(let i=0;i<46;i++)ell(i*197%w,i*131%540,1.5+i%3,1.5+i%3,'rgba(255,255,255,.6)');{const t=g.createLinearGradient(0,600,0,680);t.addColorStop(0,'rgba(236,241,250,0)');t.addColorStop(1,'rgba(236,241,250,.94)');g.fillStyle=t;g.fillRect(0,600,w,300)}g.restore(); // the yard you were in, in the snow
+  {const a=ART.logo,z=276;g.drawImage(a.img,w/2-z/2,20,z,z*a.h/a.w)}txt(d.clear?L.rcSoak(d.soak):d.by||L.rcOver,w/2,180,30,'#dfe8ff',{max:660});
+  txt(fmt(d.score),w/2,240,76,C.yuzu,{max:640});txt(d.nb?L.newBest:L.best(fmt(d.top||0)),w/2,293,24,'#fff',{o:'#1b2750',ow:5});
+  if(!d.clear)ell(d.who?w/2-130:w/2,592,110,18,'rgba(70,90,140,.28)');if(d.clear){g.save();g.beginPath();g.roundRect(w/2-200,326,400,301,24);g.clip();g.drawImage((run.snowIn?ART.bathS:ART.bath).img,0,600,900,677,w/2-200,326,400,301);g.restore();g.strokeStyle=C.paper;g.lineWidth=9;g.beginPath();g.roundRect(w/2-200,326,400,301,24);g.stroke()}
+  else if(d.who){const k=ART[d.who+'_b']&&d.who!=='giraffe'?d.who+'_b':d.who+'_a',a=ART[k],s=Math.min(2.7,(a.hy?244:270)/a.h,250/a.w);ell(w/2+150,596,96,15,'rgba(70,90,140,.28)');pic(k,w/2+150,d.who==='giraffe'?520:602,s);if(d.who!=='giraffe'&&d.who!=='chick'&&a.hy)pic('yuzu',w/2+150+(a.hx||0)*s,602-(a.hy-3)*s,2.6);capy(w/2-130,600,3.4,0,1)}
+  else capy(w/2,600,4,0,1);
+  {const T=ART.strip,z=w*1.06/T.w;g.save();g.translate(w/2,645);g.rotate(-.01);g.drawImage(T.img,-T.w*z/2,-31,T.w*z,62);txt(L.wish,0,1,30,'#fff3d6',{max:650});g.restore()} // however it went
+  [[L.rcA,L.attempt(d.stage)],[L.rcT,mmss(d.time)],[L.rcP,d.perf],[L.rcC,'×'+d.best]].forEach(([a,b],i)=>{const x=w/2+(i-1.5)*166;txt(a,x,710,23,'#55648c',{w:700,max:156});txt(b,x,754,36,C.ink,{max:156})});{const o=d.up||[];o.forEach((k,i)=>{const x=w/2+(i-(o.length-1)/2)*78;ell(x,826,31,31,'#ffcf70');const a=ART['ic_'+k],s=1.36;g.drawImage(a.img,x-a.w*s/2,826-a.h*s/2,a.w*s,a.h*s)})}
+  txt((/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[)|claude/.test(location.hostname)?(location.host+location.pathname).replace(/\/(index\.html)?$/,'')+'  ·  ':'')+L.yours,w/2,884,21,'#55648c',{w:900,max:640}); // once it has a home, the card says where
+  g=keep;
+}
+
+/* ───────── screens ───────── */
+let lockT=0;
+function show(id){for(const o of document.querySelectorAll('.ov'))o.classList.toggle('on',o.id===id);$('pauseBtn').classList.toggle('on',S==='play');
+  const o=id&&$(id);if(o){o.classList.add('lock');clearTimeout(lockT);lockT=setTimeout(()=>o.classList.remove('lock'),id==='title'?0:380)}} // a late thumb must not pick a card
+function locked(e){return e.currentTarget.closest('.ov')?.classList.contains('lock')}
+const on=(id,f)=>$(id).addEventListener('click',e=>{if(locked(e))return;audioInit();sfx.ui();f(e)});
+function texts(){L=T[lang];document.documentElement.lang={zh:'zh-Hant',en:'en',ko:'ko',ja:'ja'}[lang];document.title='Capy Christmas';
+  for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=L[e.dataset.t];
+  volBox();for(const e of document.querySelectorAll('[data-act=pace]'))e.textContent=L.pace[+!calm];for(const e of document.querySelectorAll('[data-act=fx]'))e.textContent=L.fx[+!shakeOn];for(const e of document.querySelectorAll('[data-l]'))e.setAttribute('aria-pressed',e.dataset.l===lang);
+  const b=store.get('best5',0);$('best').textContent=DARE?b>DARE?L.dareWon(fmt(DARE)):L.dare(fmt(DARE)):b?L.best(fmt(b)):''}
+const DARE=Math.min(99999999,Math.max(0,parseInt(Q.get('beat'),10)||0)); // the score of whoever sent the link
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<4200;i++){const u=Math.random()*256,v=Math.random()*256,a=Math.random()*TAU,l=1+Math.random()*4,w=Math.random()<.5;x.strokeStyle=w?`rgba(255,250,240,${Math.random()*.7})`:`rgba(20,16,40,${Math.random()*.7})`;x.lineWidth=.5+Math.random()*.6;x.beginPath();x.moveTo(u,v);x.quadraticCurveTo(u+Math.cos(a)*l,v+Math.sin(a)*l,u+Math.cos(a+.7)*l*1.6,v+Math.sin(a+.7)*l*1.6);x.stroke()}$('grain').style.backgroundImage=`url(${c.toDataURL()})`}
+// two sliders, one for music and one for sound. Tap the name to silence it, tap again to bring it back
+let volT=0;const was={m:.7,s:.7};
+function volBox(){for(const b of document.querySelectorAll('[data-mute]')){const k=b.dataset.mute,v=vol[k],e=b.nextElementSibling;b.textContent=L.vols[+(k==='s')];b.setAttribute('aria-pressed',!v);e.style.setProperty('--v',v);e.setAttribute('aria-label',b.textContent);e.setAttribute('aria-valuenow',Math.round(v*100))}}
+function setVol(k,v){vol[k]=Math.round(clamp(v,0,1)*20)/20;store.set('vol2',vol);clearTimeout(volT);volT=setTimeout(()=>volT=0,1500);applyMute();volBox()} // while you set it you hear the music at its real level
+for(const b of document.querySelectorAll('[data-mute]'))b.onclick=e=>{if(locked(e))return;audioInit();const k=b.dataset.mute;if(vol[k])was[k]=vol[k];setVol(k,vol[k]?0:was[k]);if(k==='s')sfx.ui()};
+for(const e of document.querySelectorAll('.vol')){const k=e.dataset.v,at=q=>{const r=e.getBoundingClientRect();setVol(k,(q.clientX-r.left-14)/(r.width-28))};
+  e.onpointerdown=q=>{audioInit();q.preventDefault();if(vol[k])was[k]=vol[k];e.drag=1;try{e.setPointerCapture(q.pointerId)}catch{}at(q)};e.onpointermove=q=>{if(e.drag)at(q)};e.onpointerup=e.onpointercancel=()=>{if(e.drag&&k==='s')sfx.ui();e.drag=0};
+  e.onkeydown=q=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[q.code];if(d){q.preventDefault();q.stopPropagation();setVol(k,vol[k]+d)}}}
+function toTitle(){$('logo').src=ART.logo.img.src;stopInput();newRun();S='title';setArena(0);P.y=YARD.y;hs=0;boss=null;foes=[];texts();show('title')}
+function begin(){seed=Date.now()|0;const from=S==='title'&&P?[P.x,P.y,P.dir,run.moved]:null;newRun();if(from){[P.x,P.y,P.dir]=from;P.px=P.ax=P.x;P.py=P.ay=P.y;run.moved=from[3]}stopInput();S='play';show(null);startStage()}
+function pause(){if(S!=='play')return;S='pause';stopInput();mineBox(Object.keys(UPS).filter(k=>run.up[k]));$('pause').insertBefore($('mine'),$('quit'));$('pause').insertBefore($('opts'),$('quit'));show('pause')}
+const gl=k=>`<img src="${ART['ic_'+k].img.src}" alt="">`,pips=(k,a,b)=>`<u aria-hidden="true">${Array.from({length:UPS[k][0]},(_,i)=>`<s class="${i<a?'on':i<b?'new':''}"></s>`).join('')}</u>`;
+function mineBox(own,out){const z=LI[lang];
+  $('mine').innerHTML='<p class="hp">'+Array.from({length:P.maxHp},(_,i)=>`<b${i<P.hp?'':' class="no"'}>${gl('yuzu')}</b>`).join('')+`</p><p>${L.mine}</p>`+Array.from({length:Math.max(SLOTS,own.length)},(_,i)=>own[i]?`<div title="${UPS[own[i]][z]}" data-own="${own[i]}"${own[i]===out?' class="go"':''}><i>${gl(own[i])}</i>${pips(own[i],run.up[own[i]],0)}<em>${UPS[own[i]][z]}</em></div>`:'<div><i class="no"></i></div>').join('');}
+const PERF=new Set(['big','split','frost','still']);
+const drafts=n=>n<=5||n%5===0||n%5===2||n%5===4; // an upgrade after every stage at first, then three in every five, so enemies can outgrow you
+function bath(snow){store.set('bathed',1);S='end';stopInput();$('bath').innerHTML=(snow?['bathS']:['bath','bathB','bathC']).map(k=>`<img src="${ART[k].img.src}" alt="">`).join('')+'<s></s><s></s><s></s>';asked=0;document.querySelector('#end h2').textContent=snow?L.snowT:L.endT;$('endS').textContent=snow?L.snowS:L.endS;$('ask').hidden=!!snow;soakT=Date.now();soak();show('end')} // it ends in a bath. Then on, for whoever wants more, until the snowman has thought about it
+function openDraft(){
+  if(run.stage===SNOW&&!run.snowIn){run.snowIn=true;bath(1);return}
+  if(run.stage===FINAL&&!run.cleared){run.cleared=true;bath();return}
+  if(!drafts(run.stage)){take(null);return}
+  run.two=run.stage<3&&!run.skip&&run.noHit&&!run.fails&&run.pfs>=3; // too easy for this one: leave a stage out, and hand over both upgrades
+  S='draft';stopInput();P.cd=0;P.ouch=0;P.moving=false;
+  // five slots: once they are full, only what you own is offered. Until then, one card always levels something you have
+  const own=Object.keys(UPS).filter(k=>run.up[k]),full=own.length>=SLOTS,swap=full,out=swap&&own.filter(k=>k!=='yuzu'&&run.up[k]<3).sort((a,b)=>run.up[a]-run.up[b])[0],pool=(full?own:Object.keys(UPS)).filter(k=>run.up[k]<UPS[k][0]&&k!==out&&(k!=='red'&&k!=='graze'||run.stage>=4)&&(k!=='zip'||run.stage>=7)),draw=p=>{const k=pick(p);pool.splice(pool.indexOf(k),1);return k},ch=[],mine=pool.filter(k=>run.up[k]);
+  if(mine.length)ch.push(draw(mine));while(ch.length<(out?2:3)&&pool.length)ch.push(draw(pool));run.out=out||null;if(out)while(ch.length<3)ch.push(pick(Object.keys(UPS).filter(k=>!run.up[k]&&k!=='yuzu'&&!ch.includes(k)))); // beating a boss lets you trade your weakest skill for a new one
+  if(run.stage<4&&ch.length&&ch.every(k=>PERF.has(k))){const p=pool.filter(k=>!PERF.has(k)&&k!=='yuzu');if(p.length)ch[ch.length-1]=pick(p)} // somebody who cannot do perfects yet gets something too
+  if(full&&ch.length>2&&run.stage%5===2){const a=ARENA[run.stage+1]||{},p=MORE.filter(k=>!a[k]);run.oddK=pick(p);ch[1]='odd'} // nothing new fits any more, so sometimes the stage itself is on offer
+  if(!ch.length){take(null);return}
+  const z=LI[lang];
+  const paint=()=>{const out=run.out;$('dTitle').textContent=run.two?L.two:L.draft;$('dSub').textContent=run.two?L.skip(run.stage+1):full?out?L.fullSwap:L.full:((run.stage+1)%5?L.draftSub(run.stage+1):L.draftBoss);
+  $('cards').replaceChildren(...ch.map(k=>{if(k==='odd'){const b=document.createElement('button');b.className='card';b.dataset.up=k;b.innerHTML=`<i aria-hidden="true">×2</i><b>${L.odd}</b><span>${L.oddS(L.tw[run.oddK])}</span><em>${L.oddE}</em>`;b.onclick=e=>{if(locked(e)||S!=='draft')return;sfx.stamp();run.odd=run.oddK;take(null)};return b}const u=UPS[k],n=run.up[k],c=n?0:COMBO.find(c=>c.includes(k)&&c[+(c[0]===k)]!==run.out&&run.up[c[+(c[0]===k)]]),b=document.createElement('button');b.className='card';b.dataset.up=k;
+    b.innerHTML=`<i aria-hidden="true">${gl(k)}</i><b>${u[z]}</b>${n===2&&(k==='still'||k==='spud')?'':`<span>${u[z+1](SK[k][n+1])}</span>`}${TOP[k]&&n?`<span class="top${n===2?' now':''}">${L.atTop(3)}${TOP[k][LANGS.indexOf(lang)]}</span>`:''}${c?`<span class="cb"><i>${gl(c[+(c[0]===k)])}</i>${c[2+LANGS.indexOf(lang)]}</span>`:''}${out&&!n?`<span class="top now">${L.swap(UPS[out][z])}</span>`:''}${pips(k,n,n+1)}<em>${n?`${L.lv} ${n+1} ${L.lv2}`:L.isNew}</em>`;
+    b.onclick=e=>{if(locked(e)||S!=='draft')return;sfx.stamp();take(k)};return b}));
+  $('draft').append($('mine'));mineBox(own,out);
+  if(out)for(const d of $('mine').querySelectorAll('[data-own]'))if(d.dataset.own!=='yuzu'){d.setAttribute('role','button');d.tabIndex=0;d.onclick=e=>{if(locked(e)||S!=='draft')return;run.out=d.dataset.own;sfx.tick(1);paint()}}}; // tap the one that should go
+  paint();$('cards').classList.toggle('keys',!touchUI);show('draft');
+}
+function take(k){if(k){if(run.out&&!run.up[k])run.up[run.out]=0;run.out=null;run.up[k]++;if(k==='yuzu'){P.maxHp++;P.hp++}}if(k&&run.two){run.two=false;run.skip=1;run.stage++;openDraft();return}bullets=[];gone=[];floats=[];rings=[];S='play';show(null);startStage()}
+function comeBack(){run.back=0;run.score=run.shown=run.s0;run.stage--;run.killer=null;P.hp=P.maxHp;P.inv=0;P.miss=0;P.combo=0;P.ouch=0;P.x=YARD.x;P.y=YARD.y+14;slow=1;slowT=0;S='draft';take(null)}
+let soakT=0,asked=0;const soaked=()=>Math.floor((Date.now()-soakT)/1000),clock=s=>[s/3600|0,(s/60|0)%60,s%60].map((v,i)=>i?String(v).padStart(2,'0'):v).join(':').replace(/^0:0?/,''),soak=()=>{$('soak').textContent=L.soak(clock(soaked()))};setInterval(()=>{if(S==='end')soak()},500); // zoos in Japan really do hold a contest over which capybara stays in the longest
+const tease=a=>{const n=store.get('tz',0);store.set('tz',n+1);return a[n%a.length]},turnOf=k=>{const n=store.get('fl_'+k,0);store.set('fl_'+k,n+1);return n%2}; // the two lines about one enemy take turns
+function gameOver(){
+  if(run.back>0&&!run.quit){S='back';$('bTitle').textContent=L.rcOver;$('bSub').textContent=L.backSub(run.stage);show('back');return} // another go at this stage. Nothing grants one yet: kept for a future item
+  S='over';overAt=run.quit?-99:time;const old=store.get('best5',0),sc=Math.round(run.score),nb=sc>old;if(nb)store.set('best5',sc);
+  const k=run.killer&&run.killer[2],same=k==='elfy'&&store.get('lastK','')===k;store.set('lastK',k||'');rcData={soak:clock(run.soak||0),clear:run.quit,who:k,by:same?['又被三隻浣熊打中了','Raccoon Stack again','또 삼단 너구리예요','また負けた！'][LANGS.indexOf(lang)]:k?FELL[k][LANGS.indexOf(lang)+(turnOf(k)?LANGS.length:0)]:'',hp:P.hp,perf:run.perf,best:run.best,stage:run.stage,time:run.t,score:sc,nb,up:Object.keys(UPS).filter(k=>run.up[k]),top:Math.max(old,sc),place:place().name};
+  const far=store.get('topS',0),lng=store.get('lng',0);store.set('topS',Math.max(far,run.stage));store.set('lng',Math.max(lng,run.best)); // something went well, if anything did
+  $('tease').textContent=run.quit?asked||store.get('no',0)?L.nope(store.get('no',0)):'':far&&run.stage>far?L.farther(run.stage-far):lng&&run.best>lng&&run.best>4?L.longer(run.best):run.stage<=FINAL?L.bath(FINAL+1-run.stage):'';rcData.text=run.quit?L.shareClear(fmt(sc)):L.shareText(fmt(sc),run.stage,rcData.by);
+  $('receipt').setAttribute('aria-label',rcData.text);show('over');drawCard($('receipt'),rcData);
+}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1700)}
+/* Sharing is the picture and nothing else. A phone gets its own share sheet, a computer gets the picture on the clipboard.
+   Where neither is allowed (some apps' built-in browsers) the line under the picture says how to take it by hand */
+const THUMB=matchMedia('(hover: none) and (pointer: coarse)').matches;let card=null,sending=false;
+const canSend=()=>THUMB&&!!card.data&&!!navigator.canShare?.(card.data);
+async function share(){
+  const c=document.createElement('canvas');c.width=720;c.height=900;drawCard(c,rcData);if(card?.url)URL.revokeObjectURL(card.url);
+  const me=card={png:new Promise(f=>c.toBlob(f,'image/png'))};if(!THUMB)sendCard(); // a computer copies at once: the clipboard takes a picture that is still being made
+  const b=await me.png;if(card!==me)return;me.data={files:[new File([b],'capy-christmas.png',{type:'image/png'})]};me.url=URL.createObjectURL(b);
+  $('shareImg').src=me.url;$('shareImg').alt=rcData.text;if(!me.said)$('shareSay').textContent=L.pic[canSend()?0:THUMB?1:2];$('shareOv').classList.add('on');$('shareOv').classList.remove('lock');
+  if(canSend())sendCard();
+}
+async function sendCard(){
+  if(sending||!card)return;sending=true;const me=card;
+  try{
+    if(canSend())try{await navigator.share(me.data);$('shareOv').classList.remove('on');return}catch(e){if(e.name==='AbortError')return}
+    await navigator.clipboard.write([new ClipboardItem({'image/png':me.png})]);toast(L.copied);
+  }catch{me.said=1;$('shareSay').textContent=L.pic[THUMB?3:4]}finally{sending=false}
+}
+on('start',begin);on('retry',begin);on('home',toTitle);on('resume',()=>{S='play';show(null)});on('quit',toTitle);on('sndBtn',()=>{stopInput();$('snd').insertBefore($('opts'),$('sndClose'));show('snd')});on('sndClose',()=>show('title'));on('share',share);on('shareImg',sendCard);$('shareImg').addEventListener('keydown',e=>{if(/^(Enter|Space)$/.test(e.code)){e.preventDefault();$('shareImg').click()}});on('shareClose',()=>$('shareOv').classList.remove('on'));
+on('ask',()=>{store.set('no',store.get('no',0)+1);$('endS').textContent=L.no[asked++];if(asked>=L.no.length)$('ask').hidden=true});on('again',comeBack);on('giveUp',()=>{run.quitCard=1;run.back=0;gameOver()});on('clockout',()=>{run.soak=soaked();run.quit=true;gameOver()});on('more',()=>{S='draft';openDraft()});$('pauseBtn').addEventListener('click',pause);
+
+for(const b of document.querySelectorAll('[data-act]'))b.addEventListener('click',()=>{audioInit();const a=b.dataset.act;if(a==='pace'){calm=!calm;store.set('calm',calm)}if(a==='fx'){shakeOn=!shakeOn;store.set('fx',shakeOn)}if(a==='lang'){lang=b.dataset.l;store.set('lang',lang)}texts();sfx.ui()});
+
+/*@input*/
+/* ───────── loop ───────── */
+let last=0,acc=0;
+function frame(n){
+  requestAnimationFrame(frame);const dt=Math.min((n-last)/1000,.1);last=n;if(document.hidden)return;
+  if(S==='title'){acc+=dt;while(acc>=DT){acc-=DT;titleStep(DT)}}
+  if(S==='play'){if(hs>0)hs-=dt;else{acc+=dt*slow;while(acc>=DT&&S==='play'&&hs<=0){acc-=DT;step(DT)}if(hs>0)acc=0}}
+  if(S!=='pause')ambient(dt);render(dt);side(dt);music();
+}
+async function boot(){
+await Promise.all([document.fonts.load(`900 20px Capy`).catch(()=>{}),document.fonts.load(`900 20px CapyKR`,'가').catch(()=>{}),...Object.values(ART).map(a=>{a.img=new Image();a.img.src=a.u;a.u=null;return a.img.decode()})]);
+newRun();const gl3=world.init($('gl'));resize();if(gl3)world.warm();texts();toTitle();{const l=$('load');l.classList.add('off');setTimeout(()=>l.remove(),400)}
+if(!gl3){$('start').style.display='none';$('hint').textContent=L.noGL}
+if(Q.has('tune')||location.hash==='#tune'){$('tune').style.display='block';for(const[k,a,b]of[['walk',90,280],['win',.08,.3],['lock',.3,4],['freeze',.3,2],['speed',.5,1.8]]){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('span');i.type='range';i.min=a;i.max=b;i.step=.01;i.value=TUNE[k];o.textContent=' '+TUNE[k];i.oninput=()=>{TUNE[k]=+i.value;o.textContent=' '+i.value};l.append(k+' ',i,o);$('tune').append(l)}}
+if(Q.has('debug'))window.G={get S(){return S},get time(){return time},get P(){return P},get run(){return run},get boss(){return boss},get foes(){return foes},get gone(){return gone},set dir(v){botDir=v},get bullets(){return bullets},get teles(){return teles},get hazards(){return hazards},get H(){return H},get MID(){return MID},
+  step,ambient,tap,lvl,spd,beatT,gapT,redP,lead,bossHp,winT,perfT,lockS,SK,tauOf,hitR,ripe,anyRipe,shoot,drafts,get pad(){return pad},world,set hs(v){hs=v},get hs(){return hs},begin,take,TUNE,UPS,setSeed(s){seed=s},landing,lob,cut,YARD,inYard,ARENA,setArena,bossOf,stallT,tight,dry,path2,comeBack,render,openDraft,reach,NAMES,BOSS,T,titleStep,toTitle,setPad(x,y){pad=x===null?null:{sx:x,sy:y,kx:0,ky:0,ax:195,ay:700}},setLang(k){lang=k;texts()}};
+requestAnimationFrame(n=>{last=n;frame(n)});
+}
+boot();
+</script>
+</body>
+</html>
