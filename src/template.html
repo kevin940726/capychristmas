@@ -550,7 +550,8 @@ function gameOver(){
 function toast(s){$('toast').textContent=s;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1700)}
 /* Sharing is the picture and nothing else. A phone gets its own share sheet, a computer gets the picture on the clipboard.
    Where neither is allowed (some apps' built-in browsers) the line under the picture says how to take it by hand */
-const THUMB=matchMedia('(hover: none) and (pointer: coarse)').matches;let card=null,sending=false;
+const THUMB=/Android/.test(navigator.userAgent)||matchMedia('(pointer: coarse)').matches; // never ask about hover: many Galaxy phones say they can
+let touchUI=THUMB,card=null,sending=false;
 const canSend=()=>THUMB&&!!card.data&&!!navigator.canShare?.(card.data);
 async function share(){
   const c=document.createElement('canvas');c.width=720;c.height=900;drawCard(c,rcData);if(card?.url)URL.revokeObjectURL(card.url);
@@ -587,7 +588,7 @@ async function curtain(gl3){const l=$('load'),wait=t=>new Promise(r=>setTimeout(
     for(const[n,v]of[['--dx',f.left+p[0]*k-b.left+'px'],['--dy',f.top+p[1]*k-b.top+'px'],['--sc',(p[1]-q[1])*k/100*1.5/u]])l.style.setProperty(n,v);l.classList.add('move');await wait(430)}
   l.classList.add('off');setTimeout(()=>l.remove(),340)}
 async function boot(){
-await Promise.all([document.fonts.load(`900 20px Capy`).catch(()=>{}),document.fonts.load(`900 20px CapyKR`,'가').catch(()=>{}),...Object.values(ART).map(a=>{a.img=new Image();a.img.src=a.u;a.u=null;return a.img.decode()})]);
+await Promise.all([document.fonts.load(`900 20px Capy`).catch(()=>{}),document.fonts.load(`900 20px CapyKR`,'가').catch(()=>{}),...Object.values(ART).map(a=>new Promise((ok,no)=>{a.img=new Image();a.img.onload=ok;a.img.onerror=no;a.img.src=a.u;a.u=null}))]); // loaded, not decode(): Android Chrome refuses to decode this many pictures at once, and one refusal stopped the game on the loading screen
 newRun();const gl3=world.init($('gl'));resize();if(gl3)world.warm();texts();toTitle();curtain(gl3);
 if(!gl3){$('start').style.display='none';$('hint').textContent=L.noGL}
 if(Q.has('tune')||location.hash==='#tune'){$('tune').style.display='block';for(const[k,a,b]of[['walk',90,280],['win',.08,.3],['lock',.3,4],['freeze',.3,2],['speed',.5,1.8]]){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('span');i.type='range';i.min=a;i.max=b;i.step=.01;i.value=TUNE[k];o.textContent=' '+TUNE[k];i.oninput=()=>{TUNE[k]=+i.value;o.textContent=' '+i.value};l.append(k+' ',i,o);$('tune').append(l)}}
