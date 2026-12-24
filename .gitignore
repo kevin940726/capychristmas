@@ -13,3 +13,6 @@ __pycache__/
 /.agents/
 /.claude/skills/
 /.claude/settings.local.json
+
+# pictures the tests leave when run from here
+/*.png

@@ -12,7 +12,7 @@ function padMove(x,y,t){
   pad.kx=dx;pad.ky=dy;const m=clamp((d-DEAD)/(FULL-DEAD),0,1)**1.35;pad.sx=d?dx/d*m:0;pad.sy=d?dy/d*m:0;
   pad.far=Math.max(pad.far,hyp(x-pad.x0,y-pad.y0));pad.lx=x;pad.ly=y;pad.lt=t;
 }
-const stopInput=()=>{pad=null;for(const k in keys)keys[k]=false;if(P){P.vx=P.vy=0;P.buf=0}};
+const stopInput=()=>{pad=tap2=null;for(const k in keys)keys[k]=false;if(P){P.vx=P.vy=0;P.buf=0}};
 // Only Android can buzz. On an iPhone a page gets one faint tick, and only after the finger has lifted: too late for a hit, so there is none
 const HAPTIC=THUMB&&!!navigator.vibrate;
 /* What a phone does by itself with a finger on the glass, and a game must not have: the iOS magnifier (a tap and then a hold brings it up, whatever the CSS says),
@@ -20,13 +20,15 @@ const HAPTIC=THUMB&&!!navigator.vibrate;
    A cancelled touch never becomes a click, so buttons are left alone, and so are the score card, which is held to save it, and a page that has to scroll */
 document.addEventListener('touchstart',e=>{const t=e.target,o=t.closest?.('.ov');if(!e.cancelable||t.closest?.('button,[role=button],#tune')||o&&o.scrollHeight>o.clientHeight+1&&!t.closest('.vol'))return;e.preventDefault()},{passive:false});
 for(const k of['gesturestart','gesturechange','dblclick','selectstart','dragstart'])document.addEventListener(k,e=>{if(e.target.id!=='shareImg'&&!e.target.closest?.('#tune'))e.preventDefault()},{passive:false});
-$('stage').addEventListener('pointerdown',e=>{if(pad&&e.isPrimary)pad=null; // a new first finger means the old one is gone, even if nobody said so
+let tap2=null; // one thumb steers and another finger taps: the same rules, but it never steers
+$('stage').addEventListener('pointerdown',e=>{if(e.isPrimary)pad=tap2=null; // a new first finger means the old ones are gone, even if nobody said so
+  if(pad&&S==='play'&&e.pointerType==='touch'&&!e.target.closest('button,#opts,#set')){e.preventDefault();pad.used=true;tap2=null;skip();if(anyRipe())tap();else{const[x,y]=toUnits(e);tap2={id:e.pointerId,x,y,t:e.timeStamp,far:0}}return}
   if(S!=='play'&&S!=='title'||pad||e.target.closest('button,#opts,#set')||e.pointerType==='mouse'&&e.button)return;e.preventDefault();audioInit();touchUI=e.pointerType==='touch';
   const[x,y]=toUnits(e),t=e.timeStamp;pad={id:e.pointerId,ax:x,ay:y,x0:x,y0:y,lx:x,ly:y,t0:t,lt:t,far:0,used:false,kx:0,ky:0,sx:0,sy:0};if(e.pointerType!=='touch')try{$('stage').setPointerCapture(e.pointerId)}catch{} // a finger belongs to what it landed on anyway
   if(S==='play')skip();if(S==='play'&&anyRipe()){pad.used=true;tap()}}); // judged the moment the thumb lands. A touch that lands too early may still be a drag, so a miss is only called when it lifts
-addEventListener('pointermove',e=>{if(!pad||e.pointerId!==pad.id||S!=='play'&&S!=='title')return;padMove(...toUnits(e),e.timeStamp)});
-addEventListener('pointerup',e=>{if(ac&&ac.state!=='running')audioInit();if(!pad||e.pointerId!==pad.id)return;if(!pad.used&&e.timeStamp-pad.t0<=TAP_T&&pad.far<=TAP_D){if(S==='play')tap(true);else if(S==='title')nudge()}pad=null});
-addEventListener('pointercancel',e=>{if(pad&&e.pointerId===pad.id)pad=null});
+addEventListener('pointermove',e=>{if(tap2&&e.pointerId===tap2.id){const[x,y]=toUnits(e);tap2.far=Math.max(tap2.far,hyp(x-tap2.x,y-tap2.y));return}if(!pad||e.pointerId!==pad.id||S!=='play'&&S!=='title')return;padMove(...toUnits(e),e.timeStamp)});
+addEventListener('pointerup',e=>{if(ac&&ac.state!=='running')audioInit();if(tap2&&e.pointerId===tap2.id){if(S==='play'&&e.timeStamp-tap2.t<=TAP_T&&tap2.far<=TAP_D)tap(true);tap2=null;return}if(!pad||e.pointerId!==pad.id)return;if(!pad.used&&e.timeStamp-pad.t0<=TAP_T&&pad.far<=TAP_D){if(S==='play')tap(true);else if(S==='title')nudge()}pad=null});
+addEventListener('pointercancel',e=>{if(tap2&&e.pointerId===tap2.id)tap2=null;if(pad&&e.pointerId===pad.id)pad=null});
 const HIT=/^(Space|KeyZ|KeyJ|Enter)$/;
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(e.repeat)return;if(S==='title'){if($('set').classList.contains('on'))$('setClose').click()}else S==='pause'?$('resume').click():pause();return}
   if(S==='title'){if(e.target.closest?.('button')&&!/^Arrow/.test(e.code)||e.repeat)return;touchUI=false;keys[e.code]=true;if(HIT.test(e.code)){audioInit();nudge()}return}
