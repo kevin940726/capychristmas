@@ -370,6 +370,7 @@ function cry(pts,{type='sawtooth',f=1000,q=2.5,v=.3,am=0,at=0}={}){
   v=Math.min(1,v*.95);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,Math.max(t+.013,end-.05));g.gain.linearRampToValueAtTime(0,end);
   if(am){const l=ac.createOscillator(),d=ac.createGain(),m=ac.createGain();l.type='square';l.frequency.value=am;d.gain.value=.5;m.gain.value=.5;l.connect(d).connect(m.gain);o.connect(b).connect(m).connect(g);l.start(t);l.stop(end+.02)}else o.connect(b).connect(g);
   g.connect(sfxBus);o.start(t);o.stop(end+.02)}
+const honk=(v=1)=>{const m=rnd(.94,1.07);cry([[0,330*m],[.035,520*m],[.13,490*m],[.24,300*m]],{f:1150,q:2.2,v:.62*v});cry([[0,660*m],[.035,1040*m],[.13,980*m],[.22,620*m]],{f:2300,q:3,v:.2*v})};
 const peep=(at,v=.1)=>{const h=rnd(2900,3700);cry([[0,h],[.03,h*1.18],[.1,h*.8]],{type:'sine',f:3200,q:.7,v,at})};
 const CRY={
   kid(){for(let i=0;i<6;i++)chip(rnd(880,1300)*(i%2?1.3:1),{d:.035,v:.09,to:rnd(700,900),q:.5,at:i*.055})},
@@ -390,7 +391,7 @@ const CRY={
   twin(){for(const i of[0,.16])cry([[0,880],[.05,1450],[.11,1250]],{type:'triangle',f:1300,q:1,v:.32,at:i})}};
 let cryAt={};
 function voice(k,gap=.8){if(!CRY[k]||time-(cryAt[k]??-9)<gap&&time>=cryAt[k])return;if(time-(cryAt.all??-9)<.35&&time>=cryAt.all)return;cryAt.all=cryAt[k]=time;CRY[k]()}
-const sfx={
+const sfx={honk,
   // a hit back is a crunch, a punch and the next note of the song. A perfect one runs up two octaves
     good(n){grit(6500,{d:.07,v:.3,to:2200});tone(210,{type:'triangle',v:.42,d:.09,to:75});bell(n+12,.8)},
   great(n){grit(5200,{d:.2,v:.42,to:700});tone(170,{type:'triangle',v:.6,d:.2,to:38});const f=midi(n)*bend();chip(f,{arp:[0,7,12,19,24],d:.42,v:.2});chip(f*2,{d:.3,v:.07,q:.125,at:.17,vib:.012})},

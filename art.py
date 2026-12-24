@@ -125,6 +125,12 @@ def bath():   # the ending: three frames of one scene
     for k,f in(('bath','round14/bath'),('bathB','round14/bathB'),('bathC','round14/bathC'),('bathS','round14/bathS')):
         b=io.BytesIO();Image.open(f'{H}/art-src/new/{f}.png').convert('RGB').save(b,'WEBP',quality=86 if k=='bath' else 82,method=6);out[k]=dict(u='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=330,h=330,ox=0,oy=0)
     return out
+def goose():   # the goose that sits on the head: all on one canvas, so the honk stays in place. ox oy: what it sits on, and the shoulder of the wing
+    for k,f,x,U,(ax,ay) in(('goose','goose',(60,130,980,1200),30,(560,1170)),('goose_h','goose_h',(60,130,980,1200),30,(560,1170)),('goose_w','goose_w',(40,20,760,330),30,(75,170))):
+        im=Image.open(f'{H}/art-src/goose/{f}.png').crop(x);w,h=im.width/U,im.height/U;a=np.asarray(im).astype(np.float32)/255;d,ix=nd.distance_transform_edt(a[...,3]<.6,return_indices=True)
+        sz=(round(w*4.5),round(h*4.5));c=Image.fromarray((a[ix[0],ix[1],:3]*255).astype(np.uint8)).resize(sz,Image.LANCZOS);c.putalpha(im.getchannel('A').resize(sz,Image.LANCZOS))
+        b=io.BytesIO();c.save(b,'WEBP',quality=88,method=6,exact=True);out[k]=dict(u='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=round(w,2),h=round(h,2),ox=round((ax-x[0])/U,2),oy=round((ay-x[1])/U,2))
+    return out
 def judges():   # felt ones, with blank cards, and a hat for whoever carries five yuzu
     c,al=key('new/round10/judges')
     for n,m,u,r in zip(['judge','judge2','hat'],parts(al,3),[150,150,19],[3,3,6]):save(n,c,m,height(m)/u,r,84)
@@ -177,7 +183,7 @@ if __name__=='__main__':
           *[ex.submit(props,'props2_'+n,[n+'_tall2',n+'_light2',n+'_odd1',n+'_odd2'],hs) for n,hs in[('inn',[98,80,62,32]),('spa',[90,84,52,34])]],ex.submit(props,'props2_roof',['-','roof_light2','-','-'],[86,88,64,24]),ex.submit(props,'props2_tree',['-','-','tree_odd1','-'],[64,84,58,42]),
           *[ex.submit(poses,n,u,2.4) for n,u in[('tree',148),('giraffe',190),('twin',132),('spec',132)]],*[ex.submit(poses,n,u,2.4,'_q',l) for n,u,l in[('tree',148,'hij'),('twin',132,'hij'),('spec',132,'-ij')]],ex.submit(paper),
           *[ex.submit(wide,'new/places/bg_'+n,600,2.1,76) for n in['inn','market','cabin','square','station']],ex.submit(wide,'new/places/bg_spa',478,2.6,78),
-          ex.submit(family,[('new/round2/bill','')],['bill_a','bill_b','bill_c'],101,2.8,0),ex.submit(family,[('new/round10/late','')],['thirty_a','thirty_b','thirty_c','thirty_w1','thirty_w2'],46,4,0),ex.submit(extras),ex.submit(blame),ex.submit(bath),ex.submit(singles),ex.submit(wool),ex.submit(judges),ex.submit(gags),ex.submit(walk),ex.submit(family,[('new/round3/specs','')],['spec_a','spec_b','spec_c','spec_d'],132,2.4,0),ex.submit(snow),*[ex.submit(cut,n) for n in['kick','bat','rump','bicycle','nap','mug','wrap']],
+          ex.submit(family,[('new/round2/bill','')],['bill_a','bill_b','bill_c'],101,2.8,0),ex.submit(family,[('new/round10/late','')],['thirty_a','thirty_b','thirty_c','thirty_w1','thirty_w2'],46,4,0),ex.submit(extras),ex.submit(blame),ex.submit(bath),ex.submit(goose),ex.submit(singles),ex.submit(wool),ex.submit(judges),ex.submit(gags),ex.submit(walk),ex.submit(family,[('new/round3/specs','')],['spec_a','spec_b','spec_c','spec_d'],132,2.4,0),ex.submit(snow),*[ex.submit(cut,n) for n in['kick','bat','rump','bicycle','nap','mug','wrap']],
           ex.submit(icons,'icon_big',['big']),ex.submit(icons,'icons_1',['','split','frost','dash','red','spud','eyes']),ex.submit(icons,'icons_2',['yuzu','zip','graze','hop','','','just']),ex.submit(icons,'icons_3',['still','bowl'])]
         al=json.loads(open(f'{H}/src/assets.js',encoding='utf-8').read()[10:-2]) if only else {}
         for j in jobs:
