@@ -18,7 +18,7 @@ One-thumb snowball fight with a capybara. Live at https://capychristmas.pages.de
 - `npm run serve` opens the public version at http://localhost:8080
 - `python art.py [name]` cuts the pictures again (needs numpy, Pillow, scipy)
 - `python font.py ChironGoRoundTC.ttf Jua-Regular.ttf` after any text change, so new letters are in the fonts
-- `python web/og.py 3` makes the link preview from one of the pictures in `art-src/og`
+- `python web/og.py 1` makes the link preview from one of the pictures in `art-src/og`
 
 ## Putting it online
 
