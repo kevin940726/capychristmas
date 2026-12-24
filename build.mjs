@@ -16,6 +16,8 @@ const pack=parts=>{const all=parts.reduce((a,p)=>a+p.length,0),out=[];let buf=''
 const three=`/* three.js r187, MIT licence, (c) three.js authors. Unmodified, tree-shaken. */\n${rd('vendor/three.min.js').replaceAll('</script','<\\/script')}`;
 const faces=u=>`@font-face{font-family:Capy;src:url(${u('capy')}) format('woff2');font-weight:900}\n@font-face{font-family:CapyKR;src:url(${u('capykr')}) format('woff2');font-weight:900;unicode-range:U+1100-11FF,U+3131-318E,U+AC00-D7A3}`;
 
+// a piece that did not arrive (bad reception, or an update going out this minute): load the page again, five times at most. What did arrive is kept. The tunes, added later, do not count
+const AGAIN=`<script>{let once=0;addEventListener('error',e=>{const t=e.target;if(t.tagName!=='SCRIPT'||t.async||once++)return;let n=9;try{n=+sessionStorage.again||0;sessionStorage.again=n+1}catch{}if(n<5)setTimeout(()=>location.reload(),1500+n*1500)},true);addEventListener('load',()=>{if(!once)try{delete sessionStorage.again}catch{}})}</script>`;
 const tag=s=>`<script>${s}</script>`;
 const one=h.replace('/*@font*/',()=>faces(f=>`data:font/woff2;base64,${b64(`vendor/${f}.woff2`)}`)).replace('<!--@three-->',()=>tag(three)).replace('<!--@data-->',()=>pack([...parts,...long.map(song)]).map(tag).join('\n'));
 fs.writeFileSync(at('index.html'),one);console.log('index.html',one.length>>10,'KB');
@@ -48,7 +50,7 @@ for(const[dir,code,lang,loc,desc,nojs]of PAGES){
     ...PAGES.filter(p=>p[3]!==loc).map(p=>`<meta property="og:locale:alternate" content="${p[3]}">`),
     '<meta name="twitter:card" content="summary_large_image">'].join('\n');
   const page=body.replace(/<html lang="[^"]*">/,`<html lang="${lang}"${code?` data-l="${code}"`:''}>`).replace(/<meta name="claude:search"[^>]*>/,()=>head)
-    .replace('/*@font*/',()=>faces(f=>up+font[f])).replace('<body>',()=>`<body>\n<noscript><p style="position:fixed;z-index:100;left:24px;right:24px;bottom:40px;color:#fff;text-align:center">${esc(desc)}<br>${esc(nojs)}</p></noscript>`)
+    .replace('/*@font*/',()=>faces(f=>up+font[f])).replace('<body>',()=>`<body>\n<noscript><p style="position:fixed;z-index:100;left:24px;right:24px;bottom:40px;color:#fff;text-align:center">${esc(desc)}<br>${esc(nojs)}</p></noscript>\n${AGAIN}`)
     .replace('<!--@three-->',()=>js.slice(0,-1).map(f=>`<script src="${up+f}"></script>`).join('\n')).replace('<!--@data-->\n','').replace('<!--@game-->',()=>`<script src="${up+js.at(-1)}"></script>\n<script>addEventListener('load',async()=>{for(const f of ${JSON.stringify(tunes.map(f=>up+f))})await new Promise(r=>{const s=document.createElement('script');s.src=f;s.onload=s.onerror=r;document.body.append(s)})})</script>`);
   if(/<!--@|\/\*@/.test(page))throw Error('a marker was left in '+(dir||'the home page'));
   fs.mkdirSync(at('site/'+dir),{recursive:true});fs.writeFileSync(at(`site/${dir}index.html`),page)}
