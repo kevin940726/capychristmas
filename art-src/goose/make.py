@@ -3,7 +3,7 @@ import os
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 H=os.path.dirname(os.path.abspath(__file__))
-src=Image.open(H+'/../new/round14/bath.png').convert('RGB').crop((415,565,505,675)).resize((1080,1320),Image.LANCZOS).filter(ImageFilter.UnsharpMask(14,120,0))
+src=Image.open(H+'/../new/round15/bath.png').convert('RGB').crop((415,565,505,675)).resize((1080,1320),Image.LANCZOS).filter(ImageFilter.UnsharpMask(14,120,0))
 rng=np.random.default_rng(3)
 def wool(im,k=9): # the picture is small, so the fibres are put back: short soft streaks
     n=np.zeros((im.height,im.width),np.float32)

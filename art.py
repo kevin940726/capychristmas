@@ -122,7 +122,7 @@ def blame():   # what is left of the ordinary person
     c,al=key('new/round2/blame');save('elfy_d',c,al,height(al)/58,3)
     c,al=key('new/round10/towel');save('twin_o',c,al,height(al)/121,2.4);return out   # the last boss, beaten, offers its towel
 def bath():   # the ending: three frames of one scene
-    for k,f in(('bath','round14/bath'),('bathB','round14/bathB'),('bathC','round14/bathC'),('bathS','round14/bathS')):
+    for k,f in(('bath','round15/bath'),('bathB','round15/bathB'),('bathC','round15/bathC'),('bathS','round15/bathS')):
         b=io.BytesIO();Image.open(f'{H}/art-src/new/{f}.png').convert('RGB').save(b,'WEBP',quality=86 if k=='bath' else 82,method=6);out[k]=dict(u='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=330,h=330,ox=0,oy=0)
     return out
 def goose():   # the goose that sits on the head: all on one canvas, so the honk stays in place. ox oy: what it sits on, and the top of the leg
