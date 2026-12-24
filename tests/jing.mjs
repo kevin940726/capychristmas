@@ -1,0 +1,2 @@
+import {open} from './h.mjs';const{b,p,errs}=await open({locale:'en-US'});await p.click('#start');await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{const o=[];const real=play1;const got=[];play1=(k,...a)=>{const s=real(k,...a);got.push(k+(s?'':' SILENT'));return s};{for(const k of['ding','answ2','won','dead'])band(k,.1,.2)}play1=real;return got});console.log(r.join(' '),errs);console.log(r.some(x=>x.includes('SILENT'))||errs.length?'FAIL':'PASS every jingle plays');await b.close();

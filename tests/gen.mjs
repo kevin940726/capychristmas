@@ -1,0 +1,4 @@
+// every place plays its own tune, and each tune really sounds and comes round again
+import {open} from './h.mjs';const{b,p,errs}=await open({locale:'en-US'});await p.click('#start');await p.waitForTimeout(700);const seen=[];
+for(const st of[1,6,11,16,5,10,15,20,25]){await p.evaluate(st=>{G.begin();G.P.inv=99;G.run.stage=st-1;G.take(null)},st);await p.waitForTimeout(1500);seen.push(await p.evaluate(st=>st+' '+(mNow?mNow.k+' '+mNow.s.loopEnd.toFixed(2)+' of '+mNow.s.buffer.duration.toFixed(2)+(mNow.s.loopEnd<=mNow.s.buffer.duration?'':' TOO SHORT'):'SILENT'),st))}
+await p.evaluate(()=>{toTitle()});await p.waitForTimeout(1200);seen.push('title '+await p.evaluate(()=>mNow?mNow.k:'SILENT'));console.log(seen.join('\n'),errs);console.log(seen.some(s=>/SILENT|SHORT/.test(s))||errs.length?'FAIL':'PASS music');await b.close()

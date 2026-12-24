@@ -1,0 +1,14 @@
+{
+  "name": "capychristmas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/run.mjs",
+    "test:site": "node tests/run.mjs site",
+    "serve": "node tests/serve.mjs 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

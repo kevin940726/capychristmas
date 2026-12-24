@@ -1,0 +1,3 @@
+import {open} from './h.mjs';const S=[[1440,900],[1920,1080],[1024,768],[820,1180]];
+await Promise.all(S.map(async([w,h],j)=>{const{b,p,errs}=await open({locale:'en-US',viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:false,isMobile:false});await p.waitForTimeout(500);if(!j)await p.screenshot({path:'dk_t.png'});
+for(const i of j?[j-1]:[0,1,2,3,4,5]){await p.evaluate(i=>{G.begin();G.run.tour=[i,i,i,i];G.run.stage=i===5?20:5;G.take(null);for(let k=0;k<200;k++){G.P.inv=9;G.step(1/120)}banner=null},i);await p.waitForTimeout(600);await p.screenshot({path:`dk${j}_${i}.png`})}console.log(w,h,errs);await b.close()}));

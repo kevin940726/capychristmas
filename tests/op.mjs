@@ -1,0 +1,7 @@
+// how strong is a set of skills: node op.mjs kind seeds "stages" build build ...   (build = big3 hop2 …, joined with +; 0 = none)
+import {open} from './h.mjs';import fs from 'fs';const[,,kind,n,stg,...B]=process.argv;const{b,p,errs}=await open();
+let src=fs.readFileSync(new URL('bots5.js',import.meta.url),'utf8').replace("let s=seed*7919+13","if(window.STG){G.run.stage=STG-1;G.take(null);G.P.hp=G.P.maxHp=9}let s=seed*7919+13").replace(" while(t<maxT){"," const MH=()=>G.foes.reduce((a,f)=>a+Math.max(0,f.hp),0);while(t<maxT){if(window.STG&&(G.S==='draft'||G.S==='end'||G.run.phase==='clear'))break;");
+await p.evaluate(src);await p.evaluate(f=>{window.FAMQ="f="+f},process.env.FAM||"2");const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1],avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+for(const u of B){const o=[];for(const s of stg.split(',')){const r=await p.evaluate(([k,n,s,u])=>{window.START=u==='0'?'':u.split('+').join(' ');window.STG=+s;G.SK.chain=+(new URLSearchParams(window.FAMQ||"").get("f")||2);const o=[];for(let i=1;i<=n;i++){const r=bot5(k,i*13,150);o.push([r.t,r.n,r.k?1:0,9-G.P.hp])}return o},[kind,+n,s,u]);o.push([s,avg(r.map(x=>x[0])),avg(r.map(x=>x[1])),avg(r.map(x=>x[3]))])}
+console.log(u.padEnd(34),o.map(([s,t,h,l])=>`${s}: ${t.toFixed(0).padStart(3)}s ${h.toFixed(1).padStart(5)} hits ${l.toFixed(1)} lost`).join(' | '))}
+if(errs.length)console.log(errs.slice(0,3));await b.close();
