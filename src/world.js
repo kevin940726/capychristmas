@@ -176,7 +176,7 @@ world.init=canvas=>{
   initPost();
   // the capybara, with real yuzu that lag behind its head
   tmp.capy=board({glow:.5});tmp.yz=Array.from({length:5},()=>{const s=art('yuzu'),q=new T3.Mesh(quadGeo(),new T3.MeshLambertMaterial({map:s.tex,emissiveMap:s.tex,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveIntensity:.5}));q.castShadow=true;tmp.capy.add(q);q.lag=0;tmp.yS=s;return q});{const s=art('crown'),q=tmp.crown=new T3.Mesh(quadGeo(),new T3.MeshLambertMaterial({map:s.tex,emissiveMap:s.tex,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveIntensity:.5}));q.castShadow=true;tmp.capy.add(q);q.s=s;const d=new Date();tmp.xmas=Q.has('xmas')||d.getMonth()===11&&d.getDate()===25}
-  {const mk=k=>{const s=art(k),q=new T3.Mesh(quadGeo(),new T3.MeshLambertMaterial({map:s.tex,emissiveMap:s.tex,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveIntensity:.42}));q.castShadow=true;q.visible=false;tmp.capy.add(q);return q};tmp.gs={w2:mk('goose_w'),b:mk('goose'),w1:mk('goose_w'),f:S==='title'?1:0,on:S==='title',sd:1,face:1,hk:0,n:0}}
+  {const mk=k=>{const s=art(k),q=new T3.Mesh(quadGeo(),new T3.MeshLambertMaterial({map:s.tex,emissiveMap:s.tex,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveIntensity:.42}));q.castShadow=true;q.visible=false;tmp.capy.add(q);return q};tmp.gs={f2:mk('goose_f'),b:mk('goose'),f1:mk('goose_f'),f:1,on:true,sd:1,face:-1,hk:0,n:0};tmp.rest=1;tmp.sat=true}
   tmp.haz=paint(16,16,x=>{x.clearRect(0,0,16,16);x.fillStyle='#fff6ee';x.fillRect(0,0,16,16);x.fillStyle='#cf1f24';for(let i=0;i<16;i++)for(let j=0;j<16;j++)if((i+j)%16<8)x.fillRect(i,j,1,1)},1);
   const pg=new T3.BufferGeometry(),N=170,pp=tmp.snowP=Array.from({length:N},()=>[rnd(-7,7),rnd(0,9),rnd(-9,13),rnd(.5,1.2),rnd(9)]);pg.setAttribute('position',new T3.BufferAttribute(new Float32Array(N*3),3));tmp.snow=new T3.Points(pg,new T3.PointsMaterial({color:0xe9f2ff,size:.075,transparent:true,opacity:.85,depthWrite:false}));tmp.snow.frustumCulled=false;scene.add(tmp.snow);
   tmp.prints=new T3.InstancedMesh(new T3.CircleGeometry(.085,6).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0x4a5f8e,transparent:true,opacity:.55,depthWrite:false}),92);tmp.prints.frustumCulled=false;scene.add(tmp.prints);
@@ -210,15 +210,20 @@ world.frame=(dt)=>{
   tmp.yz.forEach((q,i)=>{q.visible=i<P.hp&&tb<.5;const to=-clamp(P.vx/TUNE.walk,-1.5,1.5)*(i+1)*1.8-Math.cos(P.armA)*swing*(i+1)*2.4+(i%2?.7:-.5)+Math.sin(time*1.7+i*.8)*.3;let left=Math.min(dt,.05);while(left>0){const h=Math.min(left,.01);q.v=(q.v||0)+((to-q.lag)*(175-i*24)-(q.v||0)*(11.5-i))*h;q.lag+=q.v*h;left-=h}
     const x=(tmp.hx+q.lag)*big,y=(tmp.hy-3.5+i*PILE+8.4)*big,C=Math.cos(tilt),N=Math.sin(tilt);q.position.set((x*C-y*N)/U,(x*N+y*C)/U,.012*(i+1));q.scale.set(tmp.yS.w/U*big,tmp.yS.h/U*big,1)});
   {const q=tmp.crown,i=P.hp,k=tb>=.5?'':tmp.xmas?'crown':i>4&&S!=='over'?'hat':'';q.visible=!!k;if(k){if(q.k!==k){q.k=k;q.s=art(k);q.material.map=q.material.emissiveMap=q.s.tex}const lag=i?tmp.yz[Math.min(i,5)-1].lag:0,x=(tmp.hx+lag*1.1)*big,y=(tmp.hy-4+i*PILE+(i?6:4))*big,C=Math.cos(tilt),N=Math.sin(tilt);q.position.set((x*C-y*N)/U,(x*N+y*C)/U,.012*(i+2));q.scale.set(q.s.w/U*big,q.s.h/U*big,1);q.rotation.z=tilt+lag*.02}}
-  // the goose, a friend. It sits on the head at home, and in a fight from ten hits in a row until the row breaks. It changes nothing but the view
-  {const G=tmp.gs,on=title||P.combo>=GOOSE&&S!=='over'&&run.phase!=='dead';if(on!==G.on){G.on=on;G.sd=(on?px0>=W/2:px0<W/2)?-1:1;if(!on&&G.f>.4)G.hk=.45,sfx.honk()}
-    const f0=G.f;G.f=clamp(G.f+(on?dt/.8:-dt/.75),0,1);if(on&&G.f===1&&f0<1){G.hk=.3;G.sq=1;G.n++;if(S==='play')sfx.honk(.6)}G.hk=Math.max(0,G.hk-dt);G.sq=Math.max(0,(G.sq||0)-dt*5);
-    const vis=G.f>0;G.b.visible=vis;G.w1.visible=G.w2.visible=vis&&(G.f<1||G.hk>0&&title);if(vis){
-      const e=1-G.f,air=e>0,n=tb>=.5?0:P.hp,cr=tmp.crown.visible?9:0,lag=n?tmp.yz[Math.min(n,5)-1].lag:0,C=Math.cos(tilt),N=Math.sin(tilt),x0=(tmp.hx+lag*1.1)*big,y0=(tmp.hy-(n?4:2)+n*PILE+cr)*big,sx=x0*C-y0*N+G.sd*310*e**1.35,sy=x0*N+y0*C+(on?70:110)*e+Math.sin(Math.min(1,e*1.6)*Math.PI)*16;
-      if(air)G.face=on?G.sd:-G.sd;else if(!title&&Math.abs(Math.cos(tmp.va))>.35)G.face=fl>0?-1:1;
-      const s=art(G.hk>0?'goose_h':'goose'),fc=G.face,r=air?fc*(on?-.12:.16):tilt+lag*.02+(G.hk>0?-fc*.1:0),k=big*(tb>=.5?1:.92),kx=k*(1+G.sq*.12),ky=k*(1-G.sq*.14),c1=Math.cos(r),n1=Math.sin(r),put=(q,s,ox,oy,a,fx,z)=>{const A=r+a*fc,cx=(s.w/2-s.ox)*fx*kx,cy=(s.oy-s.h/2)*ky,CA=Math.cos(A),NA=Math.sin(A);q.position.set((sx+ox*c1-oy*n1+cx*CA-cy*NA)/U,(sy+ox*n1+oy*c1+cx*NA+cy*CA)/U,z);q.rotation.z=A;q.scale.set(s.w/U*fx*kx,s.h/U*ky,1)};
-      if(G.b.material.map!==s.tex)G.b.material.map=G.b.material.emissiveMap=s.tex;put(G.b,s,0,0,0,fc,.012*(n+3));
-      const up=Math.floor(time*13)%2,w=art('goose_w');put(G.w1,w,2*fc*k,13*k,up?.95:-.45,fc,.012*(n+4));put(G.w2,w,-1*fc*k,15*k,up?1.25:-.15,fc,.012*(n+2))}}
+  // the goose, a friend. It sits on the head at home, and in a fight from ten hits in a row until the row breaks. It changes nothing but the view.
+  // G.f is the way it has come: it waddles in from the side of the picture on its own two feet (up to WAD), and then one hop. It leaves the same way, after a honk
+  {const G=tmp.gs,WAD=.66,on=title||P.combo>=GOOSE&&S!=='over'&&run.phase!=='dead';if(on!==G.on){G.on=on;if(G.f<=0||G.f>=1)G.sd=(on?px0>=W/2:px0<W/2)?-1:1;if(!on&&G.f>.9)G.hk=.45,sfx.honk()}
+    const f0=G.f;if(on||G.hk<=.12)G.f=clamp(G.f+(on?dt/1.15:-dt/1.05),0,1);if(on&&G.f===1&&f0<1){G.hk=.4;G.sq=1;G.n++;if(S==='play')sfx.honk(.6)}G.hk=Math.max(0,G.hk-dt);G.sq=Math.max(0,(G.sq||0)-dt*5);
+    const vis=G.f>0,away=vis&&G.f<1;G.b.visible=vis;G.f1.visible=G.f2.visible=away;if(vis){
+      const n=tb>=.5?0:P.hp,cr=tmp.crown.visible?9:0,lag=n?tmp.yz[Math.min(n,5)-1].lag:0,C=Math.cos(tilt),N=Math.sin(tilt),x1=(tmp.hx+lag*1.1)*big,y1=(tmp.hy-(n?4:2)+n*PILE+cr)*big,k=big*(tb>=.5?1:.92),snow=4.4*k-c.position.y/YS*U,near=G.sd*46;
+      let sx=x1*C-y1*N,sy=x1*N+y1*C,r=tilt+lag*.02+(G.hk>0?-G.face*.06:0),step=0;
+      if(away){G.face=on?G.sd:-G.sd;
+        if(G.f<WAD){const far=(G.sd>0?W+34:-34)-px0;sx=lerp(far,near,G.f/WAD);step=Math.floor(Math.abs(sx-far)/11)%2?1:-1;sy=snow+(step>0?1.6:0);r=.11*step}
+        else{const v=(G.f-WAD)/(1-WAD);sx=lerp(near,sx,v);sy=lerp(snow,sy,v)+Math.sin(v*Math.PI)*26;r=G.face*(on?-.2:.16)*Math.sin(v*Math.PI)+tilt*v}
+      }else if(!title&&Math.abs(Math.cos(tmp.va))>.35)G.face=fl>0?-1:1;
+      const s=art(G.hk>0?'goose_h':'goose'),fc=G.face,kx=k*(1+G.sq*.12),ky=k*(1-G.sq*.14),c1=Math.cos(r),n1=Math.sin(r),put=(q,s,ox,oy,a,z)=>{const cx=(s.w/2-s.ox)*fc*kx,cy=(s.oy-s.h/2)*ky,CA=Math.cos(a),NA=Math.sin(a);q.position.set((sx+ox*c1-oy*n1+cx*CA-cy*NA)/U,(sy+ox*n1+oy*c1+cx*NA+cy*CA)/U,z);q.rotation.z=a;q.scale.set(s.w/U*fc*kx,s.h/U*ky,1)};
+      if(G.b.material.map!==s.tex)G.b.material.map=G.b.material.emissiveMap=s.tex;put(G.b,s,0,0,r,.012*(n+3));
+      if(away){const w=art('goose_f'),air=!step;put(G.f1,w,-3*fc*k,(2.6+(step>0?2.4:0))*k,air?fc*.5:0,.012*(n+2.4));put(G.f2,w,4*fc*k,(2.6+(step<0?2.4:0))*k,air?fc*.7:0,.012*(n+2))}}}
   tmp.yb=tmp.yb===undefined?bt:tmp.yb;const tick=tmp.yb!==bt;tmp.yb=bt;
   hero(c,vivid);c.m.emissiveIntensity=tmp.frz>0?1:.5;
   // everyone else

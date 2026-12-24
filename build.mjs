@@ -5,11 +5,13 @@ const at=f=>new URL(f,import.meta.url),rd=f=>fs.readFileSync(at(f),'utf8').repla
 
 let h=rd('src/template.html');
 for(const k of['sim','art','world','view','input'])h=h.replace(`/*@${k}*/`,()=>rd(`src/${k}.js`).trimEnd());
-h=h.replace('<!--@loader-->',()=>`<div id="load" role="progressbar" aria-label="Loading"><img alt="" src="data:image/webp;base64,${b64('web/loader.webp')}"><b><i></i></b></div><script>const ART={},MUSIC={},LOADED=p=>document.getElementById('load').style.setProperty('--p',p)</script>`);
+// the loading screen: the goose walks to the capybara as the pieces arrive, and hops on when the last one is here. pictures: python web/loader.py
+const pic=n=>`data:image/webp;base64,${b64(`web/load_${n}.webp`)}`;
+h=h.replace('<!--@loader-->',()=>`<div id="load" role="progressbar" aria-label="Loading"><s></s><u></u><div id="ld">${Array.from({length:11},(_,i)=>`<i style="--i:${i}"></i>`).join('')}<em></em><img class="cp" alt="" src="${pic('capy')}"><div class="gx"><div class="gh"><div class="gw"><img class="ft" alt="" src="${pic('foot')}"><img class="ft" alt="" src="${pic('foot')}"><img class="gs" alt="" src="${pic('goose')}"></div></div></div></div></div><script>const ART={},MUSIC={},LOADED=p=>{const l=document.getElementById('load');l.style.setProperty('--p',p);if(p>=1)l.classList.add('go')}</script>`);
 
-// pictures and music come in pieces, and after each piece the bar on the loading screen moves
+// pictures and music come in pieces, and after each piece the goose on the loading screen walks on
 const loops=JSON.parse(rd('art-src/music/sets.json')); // name: [length of the loop, key]. The rest are single sounds
-for(const k of['vi_clear_bb','vi_clear_eb','vi_clear_fs','vi_clear_g','vi_win','ja_dead','ja_boss','heh','snow0','snow1','snow2','snow3','snow4'])loops[k]=0;
+for(const k of['vi_clear_bb','vi_clear_eb','vi_clear_fs','vi_clear_g','vi_win','ja_dead','ja_boss','heh','snow0','snow1','snow2','snow3','snow4','honk0','honk1','honk2'])loops[k]=0;
 const song=([k,l])=>`MUSIC.${k}={len:${[l].flat()[0]},key:${[l].flat()[1]||0},u:'${b64(`art-src/music/${k}.mp3`)}'};`,long=Object.entries(loops).filter(x=>x[1]);
 const parts=[...Object.entries(JSON.parse(rd('src/assets.js').trim().slice(10,-1))).map(([k,v])=>`ART.${k}=${JSON.stringify(v)};`),...Object.entries(loops).filter(x=>!x[1]).map(song)];
 const pack=parts=>{const all=parts.reduce((a,p)=>a+p.length,0),out=[];let buf='',n=0;for(const p of parts){buf+=p+'\n';n+=p.length;if(buf.length>350000||n===all){out.push(`${buf}LOADED(${(.06+.94*n/all).toFixed(3)})`);buf=''}}return out};
@@ -50,7 +52,7 @@ for(const[dir,code,lang,loc,desc,nojs]of PAGES){
     ...PAGES.filter(p=>p[3]!==loc).map(p=>`<meta property="og:locale:alternate" content="${p[3]}">`),
     '<meta name="twitter:card" content="summary_large_image">'].join('\n');
   const page=body.replace(/<html lang="[^"]*">/,`<html lang="${lang}"${code?` data-l="${code}"`:''}>`).replace(/<meta name="claude:search"[^>]*>/,()=>head)
-    .replace('/*@font*/',()=>faces(f=>up+font[f])).replace('<body>',()=>`<body>\n<noscript><p style="position:fixed;z-index:100;left:24px;right:24px;bottom:40px;color:#fff;text-align:center">${esc(desc)}<br>${esc(nojs)}</p></noscript>\n${AGAIN}`)
+    .replace('/*@font*/',()=>faces(f=>up+font[f])).replace('<body>',()=>`<body>\n<noscript><p style="position:fixed;z-index:100;left:24px;right:24px;bottom:40px;color:#1d2947;text-align:center">${esc(desc)}<br>${esc(nojs)}</p></noscript>\n${AGAIN}`)
     .replace('<!--@three-->',()=>js.slice(0,-1).map(f=>`<script src="${up+f}"></script>`).join('\n')).replace('<!--@data-->\n','').replace('<!--@game-->',()=>`<script src="${up+js.at(-1)}"></script>\n<script>addEventListener('load',async()=>{for(const f of ${JSON.stringify(tunes.map(f=>up+f))})await new Promise(r=>{const s=document.createElement('script');s.src=f;s.onload=s.onerror=r;document.body.append(s)})})</script>`);
   if(/<!--@|\/\*@/.test(page))throw Error('a marker was left in '+(dir||'the home page'));
   fs.mkdirSync(at('site/'+dir),{recursive:true});fs.writeFileSync(at(`site/${dir}index.html`),page)}

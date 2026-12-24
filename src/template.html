@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141b33">
 <title>Capy Christmas</title>
 <meta name="claude:search" content="A one-thumb portrait snowball-fight game in a felt stop-motion look. A deadpan capybara moves around a snowy miniature set: drag to move it, run to where a snowball will land and tap in time to hit it straight back. A perfect hit stops time and sends a big one. Every enemy throws in its own rhythm, red snowballs are for dodging, a boss waits every fifth stage, skills level up and a shareable score card. In Traditional Chinese, English, Korean and Japanese.">
-<!-- Felt puppet and set pictures: AI-generated for this game. Music: made for this game, most of it with Lyria. Footsteps: Kenney, Impact Sounds (CC0). Other sound effects: made for this game. Lettering: Chiron GoRound TC and Jua, SIL Open Font License 1.1, subsets. -->
+<!-- Felt puppet and set pictures: AI-generated for this game. Music: made for this game, most of it with Lyria. Footsteps: Kenney, Impact Sounds (CC0). Goose: U.S. Fish and Wildlife Service (public domain). Other sound effects: made for this game. Lettering: Chiron GoRound TC and Jua, SIL Open Font License 1.1, subsets. -->
 <style>
 :root{--paper:#fff6e6;--ink:#4a3022;--red:#d8433b;--redtext:#a5161a;--kraft:#c68f58;--night:#141b33;--water:#1c5660;--yuzu:#f7a823;
   --font:"Capy","CapyKR","PingFang TC","Noto Sans TC","Microsoft JhengHei","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
@@ -15,7 +15,23 @@
 :lang(ja){word-break:auto-phrase}
 #title{touch-action:none}
 *{box-sizing:border-box;margin:0}
-img{-webkit-user-drag:none}#load{touch-action:none;position:fixed;inset:0;z-index:99;background:#1d2947;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s}#load img{height:115px}#load b{position:relative;width:200px;height:10px;margin-top:22px;border-radius:9px;background:#33456f}#load i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,.02)*100%);border-radius:9px;background:#fff6e6;transition:width .4s}#load i:after{content:'';position:absolute;right:-11px;top:-6px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d9e4f5 70%,#b9c9e4)}#load.off{opacity:0;pointer-events:none}
+img{-webkit-user-drag:none}
+/* the loading screen: the same snow and the same capybara as the title, so the title only has to appear around them. One unit of the pictures is --u. Everything that moves is a transform, so it keeps moving while the game is being unpacked */
+#load{--u:1.7px;--run:152px;touch-action:none;position:fixed;inset:0;z-index:99;overflow:hidden;background:radial-gradient(130% 75% at 50% 56%,#c3cee2,#a9b7d1 55%,#8b9bbd);transition:opacity .32s}#load.off{opacity:0;pointer-events:none}
+#load s,#load u{position:absolute;inset:-240px 0 0;background:radial-gradient(circle at 24% 18%,#fff 1.6px,#fff0 2.6px),radial-gradient(circle at 71% 47%,#fff 2.2px,#fff0 3.2px),radial-gradient(circle at 42% 83%,#fff 1.3px,#fff0 2.2px);background-size:190px 240px;opacity:.75;animation:ldS 7s linear infinite}#load u{background-size:130px 160px;opacity:.4;inset:-160px 0 0;animation:ldT 8s linear infinite}
+@keyframes ldS{to{transform:translateY(240px)}}@keyframes ldT{to{transform:translateY(160px)}}
+#ld{position:absolute;left:50%;top:58%;width:0;height:0}#ld *{position:absolute}#load.move #ld{transform:translate(var(--dx),var(--dy)) scale(var(--sc));transition:transform .42s cubic-bezier(.45,0,.2,1)}
+#ld em{left:calc(var(--u)*-22);top:calc(var(--u)*-5);width:calc(var(--u)*48);height:calc(var(--u)*9);border-radius:50%;background:radial-gradient(closest-side,#2c3b63b0,#2c3b6300)}
+#ld .cp{height:calc(var(--u)*64.3);left:0;bottom:0;transform:translateX(-50%);transform-origin:50% 100%}
+#ld i{left:calc(-54px - var(--run) + var(--run)/11*(var(--i) + .4));top:calc(var(--u)*-3.4);width:9px;height:5px;border-radius:50% 60% 60% 50%;background:#5a6f9c;opacity:clamp(0,(var(--p,.02)*11 - var(--i) - .6)*4,.62);transition:opacity .3s .1s}#ld i:nth-child(2n){top:calc(var(--u)*-.8)}
+#ld .gx{left:calc(-54px - var(--run));bottom:calc(var(--u)*3.6);transform:translateX(calc(var(--run)*var(--p,.02)));transition:transform .5s cubic-bezier(.3,.1,.5,1)}
+#ld .gw{transform-origin:0 0;animation:ldW .34s steps(1) infinite}@keyframes ldW{0%{transform:rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}
+#ld .gs{height:calc(var(--u)*35.67);bottom:0;left:calc(var(--u)*-14);transform:scaleX(-1);transform-origin:50% 100%}
+#ld .ft{height:calc(var(--u)*7.7);bottom:calc(var(--u)*-6);left:calc(var(--u)*-6);transform:scaleX(-1);animation:ldF .34s steps(1) infinite}#ld .ft+.ft{left:calc(var(--u)*2);animation-delay:-.17s}@keyframes ldF{0%{transform:translateY(-3px) scaleX(-1)}50%{transform:scaleX(-1)}}
+.go #ld .gw{animation:ldW .34s steps(1) 2,ldH2 .42s .55s linear}.go #ld .gh{animation:ldH .42s .55s both}.go #ld .ft{animation:ldF .34s steps(1) 2,ldO .01s .9s forwards}.go #ld .gs{animation:ldQ .26s .95s}.go #ld .cp{animation:ldC .26s .95s}
+@keyframes ldH{0%{transform:none;animation-timing-function:cubic-bezier(.2,.6,.5,1)}62%{transform:translate(40px,calc(var(--u)*-76));animation-timing-function:cubic-bezier(.5,0,.8,.5)}100%{transform:translate(54px,calc(var(--u)*-58.4))}}@keyframes ldH2{40%{transform:rotate(-14deg)}}@keyframes ldO{to{opacity:0}}
+@keyframes ldQ{0%{transform:scale(-1.12,.84)}60%{transform:scale(-.97,1.04)}}@keyframes ldC{0%{transform:translateX(-50%) scale(1.04,.94)}60%{transform:translateX(-50%) scale(.99,1.015)}}
+@media (prefers-reduced-motion:reduce){#load s,#load u,#ld .gw,#ld .ft{animation:none}.go #ld .gh,.go #ld .ft{animation-duration:1ms;animation-delay:0s}.go #ld .gs,.go #ld .cp,.go #ld .gw{animation:none}}
 html,body{height:100%;background:#1d2947;color:var(--ink);font-family:var(--font);overscroll-behavior:none}
 body{position:fixed;inset:0;overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #stage{position:absolute;inset:0;display:grid;place-items:center;touch-action:none}
@@ -370,7 +386,7 @@ function cry(pts,{type='sawtooth',f=1000,q=2.5,v=.3,am=0,at=0}={}){
   v=Math.min(1,v*.95);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,Math.max(t+.013,end-.05));g.gain.linearRampToValueAtTime(0,end);
   if(am){const l=ac.createOscillator(),d=ac.createGain(),m=ac.createGain();l.type='square';l.frequency.value=am;d.gain.value=.5;m.gain.value=.5;l.connect(d).connect(m.gain);o.connect(b).connect(m).connect(g);l.start(t);l.stop(end+.02)}else o.connect(b).connect(g);
   g.connect(sfxBus);o.start(t);o.stop(end+.02)}
-const honk=(v=1)=>{const m=rnd(.94,1.07);cry([[0,330*m],[.035,520*m],[.13,490*m],[.24,300*m]],{f:1150,q:2.2,v:.62*v});cry([[0,660*m],[.035,1040*m],[.13,980*m],[.22,620*m]],{f:2300,q:3,v:.2*v})};
+let honkN=0;const honk=(v=1)=>{honkN=(honkN+1+(Math.random()*2|0))%3;play1('honk'+honkN,{v:.95*v,rate:rnd(.95,1.05)})}; // a real goose, three different honks, never the same one twice
 const peep=(at,v=.1)=>{const h=rnd(2900,3700);cry([[0,h],[.03,h*1.18],[.1,h*.8]],{type:'sine',f:3200,q:.7,v,at})};
 const CRY={
   kid(){for(let i=0;i<6;i++)chip(rnd(880,1300)*(i%2?1.3:1),{d:.035,v:.09,to:rnd(700,900),q:.5,at:i*.055})},
@@ -565,9 +581,15 @@ function frame(n){
   if(S==='play'){if(hs>0)hs-=dt;else{acc+=dt*slow;while(acc>=DT&&S==='play'&&hs<=0){acc-=DT;step(DT)}if(hs>0)acc=0}}
   if(S!=='pause')ambient(dt);render(dt);side(dt);music();
 }
+// the goose sits down, the two of them go to where they are on the title, and the title appears around them
+async function curtain(gl3){const l=$('load'),wait=t=>new Promise(r=>setTimeout(r,t));
+  if(gl3&&shakeOn&&l.getAnimations){const a=l.getAnimations({subtree:true}).filter(a=>isFinite(a.effect.getComputedTiming().endTime));await Promise.race([Promise.allSettled(a.map(a=>a.finished)),wait(1500)]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); // the title has been drawn: now its camera is where it will stay
+    const b=l.querySelector('#ld').getBoundingClientRect(),f=$('c').getBoundingClientRect(),k=f.width/W,p=world.at(P.x,P.y+13),q=world.at(P.x,P.y+13,100),u=parseFloat(getComputedStyle(l).getPropertyValue('--u'));
+    for(const[n,v]of[['--dx',f.left+p[0]*k-b.left+'px'],['--dy',f.top+p[1]*k-b.top+'px'],['--sc',(p[1]-q[1])*k/100*1.5/u]])l.style.setProperty(n,v);l.classList.add('move');await wait(430)}
+  l.classList.add('off');setTimeout(()=>l.remove(),340)}
 async function boot(){
 await Promise.all([document.fonts.load(`900 20px Capy`).catch(()=>{}),document.fonts.load(`900 20px CapyKR`,'가').catch(()=>{}),...Object.values(ART).map(a=>{a.img=new Image();a.img.src=a.u;a.u=null;return a.img.decode()})]);
-newRun();const gl3=world.init($('gl'));resize();if(gl3)world.warm();texts();toTitle();{const l=$('load');l.classList.add('off');setTimeout(()=>l.remove(),400)}
+newRun();const gl3=world.init($('gl'));resize();if(gl3)world.warm();texts();toTitle();curtain(gl3);
 if(!gl3){$('start').style.display='none';$('hint').textContent=L.noGL}
 if(Q.has('tune')||location.hash==='#tune'){$('tune').style.display='block';for(const[k,a,b]of[['walk',90,280],['win',.08,.3],['lock',.3,4],['freeze',.3,2],['speed',.5,1.8]]){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('span');i.type='range';i.min=a;i.max=b;i.step=.01;i.value=TUNE[k];o.textContent=' '+TUNE[k];i.oninput=()=>{TUNE[k]=+i.value;o.textContent=' '+i.value};l.append(k+' ',i,o);$('tune').append(l)}}
 if(Q.has('debug'))window.G={get S(){return S},get time(){return time},get P(){return P},get run(){return run},get boss(){return boss},get foes(){return foes},get gone(){return gone},set dir(v){botDir=v},get bullets(){return bullets},get teles(){return teles},get hazards(){return hazards},get H(){return H},get MID(){return MID},

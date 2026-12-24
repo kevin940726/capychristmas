@@ -125,8 +125,8 @@ def bath():   # the ending: three frames of one scene
     for k,f in(('bath','round14/bath'),('bathB','round14/bathB'),('bathC','round14/bathC'),('bathS','round14/bathS')):
         b=io.BytesIO();Image.open(f'{H}/art-src/new/{f}.png').convert('RGB').save(b,'WEBP',quality=86 if k=='bath' else 82,method=6);out[k]=dict(u='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=330,h=330,ox=0,oy=0)
     return out
-def goose():   # the goose that sits on the head: all on one canvas, so the honk stays in place. ox oy: what it sits on, and the shoulder of the wing
-    for k,f,x,U,(ax,ay) in(('goose','goose',(60,130,980,1200),30,(560,1170)),('goose_h','goose_h',(60,130,980,1200),30,(560,1170)),('goose_w','goose_w',(40,20,760,330),30,(75,170))):
+def goose():   # the goose that sits on the head: all on one canvas, so the honk stays in place. ox oy: what it sits on, and the top of the leg
+    for k,f,x,U,(ax,ay) in(('goose','goose',(60,130,980,1200),30,(560,1170)),('goose_h','goose_h',(60,130,1210,1350),30,(790,1320)),('goose_f','goose_f',(10,0,262,232),30,(172,10))):
         im=Image.open(f'{H}/art-src/goose/{f}.png').crop(x);w,h=im.width/U,im.height/U;a=np.asarray(im).astype(np.float32)/255;d,ix=nd.distance_transform_edt(a[...,3]<.6,return_indices=True)
         sz=(round(w*4.5),round(h*4.5));c=Image.fromarray((a[ix[0],ix[1],:3]*255).astype(np.uint8)).resize(sz,Image.LANCZOS);c.putalpha(im.getchannel('A').resize(sz,Image.LANCZOS))
         b=io.BytesIO();c.save(b,'WEBP',quality=88,method=6,exact=True);out[k]=dict(u='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=round(w,2),h=round(h,2),ox=round((ax-x[0])/U,2),oy=round((ay-x[1])/U,2))
@@ -188,6 +188,7 @@ if __name__=='__main__':
         al=json.loads(open(f'{H}/src/assets.js',encoding='utf-8').read()[10:-2]) if only else {}
         for j in jobs:
             if j:al.update(j.result())
+        al.pop('goose_w',None)
     for k in al:
         if k[:8]=='giraffe_' and k!='giraffe_l':al[k]['oy']=al['giraffe_a']['oy']   # it hangs from the top, whatever it has in its mouth
     open(f'{H}/src/assets.js','w',encoding='utf-8').write('const ART='+json.dumps(al,default=float)+';\n')
