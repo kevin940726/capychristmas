@@ -13,21 +13,17 @@ function padMove(x,y,t){
   pad.far=Math.max(pad.far,hyp(x-pad.x0,y-pad.y0));pad.lx=x;pad.ly=y;pad.lt=t;
 }
 const stopInput=()=>{pad=null;for(const k in keys)keys[k]=false;if(P){P.vx=P.vy=0;P.buf=0}};
-/* An iPhone has no vibration for web pages. The one thing that ticks is a switch flipped by a real finger, so a see-through label of a hidden switch lies over the yard,
-   and only the touch that hit a snowball is let through to it. It ticks as that finger lifts */
-const TICK=THUMB&&!navigator.vibrate&&'switch'in HTMLInputElement.prototype?document.createElement('label'):null;
-if(TICK){TICK.id='tick';TICK.setAttribute('aria-hidden','true');TICK.innerHTML='<input type="checkbox" switch tabindex="-1">';$('c').after(TICK)}
-const HAPTIC=THUMB&&!!(TICK||navigator.vibrate);
+// Only Android can buzz. On an iPhone a page gets one faint tick, and only after the finger has lifted: too late for a hit, so there is none
+const HAPTIC=THUMB&&!!navigator.vibrate;
 /* What a phone does by itself with a finger on the glass, and a game must not have: the iOS magnifier (a tap and then a hold brings it up, whatever the CSS says),
    selecting, zooming, lifting a picture off the page, swiping back from the edge. Only cancelling the raw touch stops all of them.
    A cancelled touch never becomes a click, so buttons are left alone, and so are the score card, which is held to save it, and a page that has to scroll */
-let lastTouch=-1e4;
-document.addEventListener('touchstart',e=>{const t=e.target,again=e.timeStamp-lastTouch<450;lastTouch=e.timeStamp;if(t===TICK&&hapOn&&!again&&pad?.hit&&e.touches.length===1)return;const o=t.closest?.('.ov');if(!e.cancelable||t.closest?.('button,[role=button],#tune')||o&&o.scrollHeight>o.clientHeight+1&&!t.closest('.vol'))return;e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{const t=e.target,o=t.closest?.('.ov');if(!e.cancelable||t.closest?.('button,[role=button],#tune')||o&&o.scrollHeight>o.clientHeight+1&&!t.closest('.vol'))return;e.preventDefault()},{passive:false});
 for(const k of['gesturestart','gesturechange','dblclick','selectstart','dragstart'])document.addEventListener(k,e=>{if(e.target.id!=='shareImg'&&!e.target.closest?.('#tune'))e.preventDefault()},{passive:false});
 $('stage').addEventListener('pointerdown',e=>{if(pad&&e.isPrimary)pad=null; // a new first finger means the old one is gone, even if nobody said so
   if(S!=='play'&&S!=='title'||pad||e.target.closest('button,#opts,#set')||e.pointerType==='mouse'&&e.button)return;e.preventDefault();audioInit();touchUI=e.pointerType==='touch';
   const[x,y]=toUnits(e),t=e.timeStamp;pad={id:e.pointerId,ax:x,ay:y,x0:x,y0:y,lx:x,ly:y,t0:t,lt:t,far:0,used:false,kx:0,ky:0,sx:0,sy:0};if(e.pointerType!=='touch')try{$('stage').setPointerCapture(e.pointerId)}catch{} // a finger belongs to what it landed on anyway
-  if(S==='play')skip();if(S==='play'&&anyRipe()){pad.used=true;const n=run.n;tap();pad.hit=run.n>n}}); // judged the moment the thumb lands. A touch that lands too early may still be a drag, so a miss is only called when it lifts
+  if(S==='play')skip();if(S==='play'&&anyRipe()){pad.used=true;tap()}}); // judged the moment the thumb lands. A touch that lands too early may still be a drag, so a miss is only called when it lifts
 addEventListener('pointermove',e=>{if(!pad||e.pointerId!==pad.id||S!=='play'&&S!=='title')return;padMove(...toUnits(e),e.timeStamp)});
 addEventListener('pointerup',e=>{if(ac&&ac.state!=='running')audioInit();if(!pad||e.pointerId!==pad.id)return;if(!pad.used&&e.timeStamp-pad.t0<=TAP_T&&pad.far<=TAP_D){if(S==='play')tap(true);else if(S==='title')nudge()}pad=null});
 addEventListener('pointercancel',e=>{if(pad&&e.pointerId===pad.id)pad=null});

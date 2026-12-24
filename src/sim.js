@@ -167,7 +167,7 @@ const YZ=8;
 function yuzuStep(dt,fight){
   const q=run.yz;if(!q){if(fight&&!run.tut&&run.yzN>0&&P.hp<P.maxHp&&(run.yzT-=dt)<=0){let best=-1,o=null;for(let i=0;i<6;i++){const a=rng()*TAU,r=.35+rng()*.5,x=YARD.x+Math.cos(a)*YARD.a*r,y=YARD.y+Math.sin(a)*YARD.b*r,d=Math.min(130,hyp(x-P.x,y-P.y));if(d>best){best=d;o={x,y,t:0}}}[o.x,o.y]=dry(o.x,o.y,26);run.yz=o;if(!store.get('yz1',false)){store.set('yz1',true);run.yzTip=4}run.yzN--;run.yzT=9+rng()*4}return}
   q.t+=dt;if(run.phase==='clear'){const k=Math.min(1,dt*7);q.x=lerp(q.x,P.x,k);q.y=lerp(q.y,P.y,k);q.t=Math.min(q.t,YZ-2.1)}
-  if(q.t>.45&&run.phase!=='dead'&&hyp(q.x-P.x,q.y-P.y)<34){run.yz=null;if(P.hp<P.maxHp)P.hp++;P.pop=.6;sfx.nice(4);buzz(12);float(P.x,P.y-74,L.gotYz,19,'#ffc84a',.9);sparks(q.x,q.y,-1.57,8,'#ffd84d')}
+  if(q.t>.45&&run.phase!=='dead'&&hyp(q.x-P.x,q.y-P.y)<34){run.yz=null;if(P.hp<P.maxHp)P.hp++;P.pop=.6;sfx.nice(4);buzz(35);float(P.x,P.y-74,L.gotYz,19,'#ffc84a',.9);sparks(q.x,q.y,-1.57,8,'#ffd84d')}
   else if(q.t>YZ)run.yz=null;
 }
 const SAFE=.15; // nothing can hurt you until this long after the ball you hit would have landed: two landing almost together count as one beat. Shorter than the closest two beats of any tune (.2), so it never excuses a missed one
@@ -322,7 +322,7 @@ function block(b,perf,dash,just){ // back it goes. Returns the ball if it became
   const u=run.up;run.n++;P.combo+=1;run.best=Math.max(run.best,P.combo);if(perf){if(run.stage<4&&!run.tut)run.dirT=Math.min(run.dirT,.12);run.perf++;run.pfs++;run.tip=Math.min(run.tip,.5)}if(!b.lob)run.fanTip=Math.min(run.fanTip,.4);run.score+=VAL[b.k]*(perf?4:1)*mult();
   const nt=SONG[run.song++];if(run.song>=SONG.length){run.song=0;run.score+=3000*mult();float(P.x,P.y-96,L.song,22,'#ffd84d',1.6);sparks(P.x,P.y-40,-1.57,16,'#ffd84d');band('answ3',.3,2.2)}
   const a=Math.atan2(b.y-P.y,b.x-P.x);sparks(b.x,b.y,a,perf?9:5,perf?'#ffe39a':'#dff6ff');rings.push({x:b.x,y:b.y,r:perf?20:13,t:0,d:.34,stamp:1,a:rnd(-.35,.35)});
-  if(perf)sfx.great(nt);else sfx.good(nt);if(!perf)stop(.03);buzz(perf?22:14);addShake(perf?.14:.07);if(dash)float(P.x-36,P.y-40,L.dash,14,'#9ff0e4',.6);
+  if(perf)sfx.great(nt);else sfx.good(nt);if(!perf)stop(.03);buzz(perf?70:40);addShake(perf?.14:.07);if(dash)float(P.x-36,P.y-40,L.dash,14,'#9ff0e4',.6);
   if(b.max){b.rally+=1;b.own=1;b.lob=0;b.touch=0;b.t=0;b.home=9;b.tgt=boss;const v=300+b.rally*40;b.vx=0;b.vy=-v;b.dmg=.5;return null}
   const hot=!perf&&P.hot>0;if(perf)P.hot=u.still>2?6:SK.still[u.still];else if(hot)P.hot--;const big=perf||hot||just||u.dash>2&&dash>=SK.dash[3],f=foes.find(o=>o.daze>0)||target(b.src,P),add=dash+(just?SK.just[u.just]:0)+(P.yam>0?YAM[u.spud]:0)+(f&&f.daze>0?SK.graze[u.graze]:0),red=b.red?2:1,all=b.red&&u.red>2;b.grow=dash;b.lob=b.red=b.touch=b.t=b.fuse=b.wave=b.hang=0;if(f)P.armA=Math.atan2(f.y-P.y,f.x-P.x);b.x=b.px=P.x+Math.cos(P.armA)*26;b.y=b.py=P.y-8+Math.sin(P.armA)*20;if(big){b.k='big';b.r=R0.big}
   b.fam={n:SK.chain}; // however many skills come together, one snowball sets off only so many extra hits
@@ -335,7 +335,7 @@ function bigOne(b){ // a perfect: time stops, and the big one goes
   if(u.frost)for(const o of foes){const z=SK.frost[u.frost]*(o.boss?.4:1);o.ice=z;o.stun=Math.max(o.stun,z);if(!o.boss){o.str=null;o.wind=0}teles=teles.filter(t=>!t.f||t.f!==o)}
   if(u.frost>2)for(const q of bullets)if(q.red&&!q.own&&!q.dead){q.dead=true;sparks(q.x,q.y,-1.57,5,'#bfefff');rings.push({x:q.x,y:q.y,r:14,t:0,d:.34,stamp:1,a:0})}
   const others=foes.filter(o=>o!==f);for(let i=0;i<SK.split[u.split]&&foes.length;i++){if(b.fam)b.fam.n--;const o=others.length?others[i%others.length]:f,c=send(shoot('ball',P.x+(i-1)*16,P.y-26,0,0,{fam:b.fam}),o,540,o===f?.3:1);c.vx+=(i-1)*160;if(u.split>2){c.hop=1;c.fam=null}}
-  sfx.perfect(5);buzz([18,40,34]);P.arm=1;
+  sfx.perfect(5);buzz([70,35,110]);P.arm=1;
   if(b.pf){cut.on=time-cut.at<cut.d;cut.at=time;cut.big=!boss&&run.cutS!==run.stage&&(run.stage<4||run.stage%5===3||run.stage%5===1);run.cutS=run.stage;run.cuts++;cut.d=3;cut.side=f&&f.x<W/2-20?1:f&&f.x>W/2+20?-1:cut.side===1?-1:1;cut.fox=!boss&&run.cuts%17===6;if(cut.fox)cut.big=true;const rare=!boss&&!cut.fox&&run.cuts%9===7;if(rare)cut.big=true;cut.n=rare?CUTS.length-1:(run.cuts*5+run.stage*2)%(CUTS.length-1)} // every perfect gets its picture; one straight after another swaps in without sliding
   if(b.pf&&run.pals){run.markT=time;run.marks=Array.from({length:run.pals},(_,i)=>['5.5','5.4','5.6','5.5','5.9'][(run.cuts*3+i*(run.cuts%3+1))%5])}
   if(b.pf&&cut.big&&!cut.fox)cut.sign=run.signs=(run.signs??-1)+1;
@@ -349,7 +349,7 @@ function hurt(src,red){
   if(P.inv>0||P.safe>0||run.phase!=='fight')return;
   parts.push(...Array.from({length:9},()=>({k:'snow',x:P.x,y:P.y-8,vx:rnd(-150,150),vy:rnd(-190,-30),g:520,t:0,d:rnd(.35,.6),r:rnd(2,5)})));P.ouch=.7;lock(.6);
   if(run.tut||run.free){P.inv=1;sfx.hurt();addShake(.3);blast();return} // the first one of its kind only knocks you over
-  buzz(70);P.hp--;if(run.up.yuzu&&foes.length){const f=foes.find(f=>f.type===src)||pick(foes),b=send(shoot('ball',P.x,P.y-40,0,0,{}),f,420,run.up.yuzu);b.k='yuzu';b.r=9;b.fruit=1}P.yam=0;foes.forEach((f,i)=>{f.gloat=.8+i%3*.12});P.inv=P.hp===1?2.2:1.5;run.zen=0;run.noHit=false;sfx.hurt();hs=Math.max(hs,.12);addShake(.85);
+  buzz(180);P.hp--;if(run.up.yuzu&&foes.length){const f=foes.find(f=>f.type===src)||pick(foes),b=send(shoot('ball',P.x,P.y-40,0,0,{}),f,420,run.up.yuzu);b.k='yuzu';b.r=9;b.fruit=1}P.yam=0;foes.forEach((f,i)=>{f.gloat=.8+i%3*.12});P.inv=P.hp===1?2.2:1.5;run.zen=0;run.noHit=false;sfx.hurt();hs=Math.max(hs,.12);addShake(.85);
   parts.push({k:'yuzu',x:P.x,y:P.y-40,vx:rnd(-90,90),vy:-260,g:700,t:0,d:1,r:8});blast();
   if(P.hp<=0){parts=parts.filter(p=>p.k!=='yuzu');{const s=P.x<W/2?1:-1;P.face=Math.PI/2;P.dir=2;run.thief=foes.find(f=>f.type===src&&f.type!=='chick'&&f.type!=='giraffe')||null;if(!run.thief)parts.push({k:'yuzu',x:P.x+s*24,y:P.y+44,vx:s*105,vy:3,g:0,t:0,d:3,r:9})}run.killer=[0,0,src];run.phase='dead';run.pt=0;if(run.pals){run.markT=time;run.marks=['5.4','5.5','5.3','5.4']}for(const f of foes)f.gloat=9;band('dead',0,7);slow=.3;slowT=.55}
 }
@@ -388,9 +388,9 @@ const nearest=(f,a)=>a.reduce((m,o)=>!m||hyp(o.x-f.x,o.y-f.y)<hyp(m.x-f.x,m.y-f.
 function dropSpud(f){if(run.up.spud&&run.phase==='fight'){const[x,y]=dry(...inYard(f.x,f.y,.8,soon()),24);run.spuds.push({x,y,t:0})}}
 function spudStep(dt){
   P.yam=Math.max(0,P.yam-dt);run.spuds=run.spuds.filter(q=>{q.t+=dt;if(q.t>.9){const d=hyp(P.x-q.x,P.y-q.y)||1,v=Math.min(d,(26+q.t*16)*dt);q.x+=(P.x-q.x)/d*v;q.y+=(P.y-q.y)/d*v} // it rolls after whoever is hungry
-    if(q.t<.3||hyp(q.x-P.x,q.y-P.y)>=34)return q.t<SPUD&&run.phase==='fight';P.yam=run.up.spud>2?1e9:SK.spud[run.up.spud];P.pop=.6;sfx.nice(3);buzz(14);float(P.x,P.y-74,L.gotSpud,17,'#ffb35a',.8);return false});
+    if(q.t<.3||hyp(q.x-P.x,q.y-P.y)>=34)return q.t<SPUD&&run.phase==='fight';P.yam=run.up.spud>2?1e9:SK.spud[run.up.spud];P.pop=.6;sfx.nice(3);buzz(35);float(P.x,P.y-74,L.gotSpud,17,'#ffb35a',.8);return false});
 }
-const buzz=p=>{if(hapOn&&THUMB)try{navigator.vibrate?.(p)}catch{}}; // Android. An iPhone gets its tick in input.js
+const buzz=p=>{if(hapOn&&THUMB)try{navigator.vibrate?.(p)}catch{}}; // Android only. Under 30 ms most phones hardly move
 const CUTS=['rump','kick','mug','bat','wrap','bicycle','nap'],cut={at:-99,n:-1,d:.62,on:false,big:true,side:1}; // the last one is rare
 let frz=null,flashAt=-9;const flashOnce=()=>{if(shakeOn&&time-flashAt>.4){flash=1;flashAt=time}};
 const addShake=v=>{trauma=Math.min(1,trauma+v)};

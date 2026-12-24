@@ -17,7 +17,7 @@ const three=`/* three.js r187, MIT licence, (c) three.js authors. Unmodified, tr
 const faces=u=>`@font-face{font-family:Capy;src:url(${u('capy')}) format('woff2');font-weight:900}\n@font-face{font-family:CapyKR;src:url(${u('capykr')}) format('woff2');font-weight:900;unicode-range:U+1100-11FF,U+3131-318E,U+AC00-D7A3}`;
 
 // a piece that did not arrive (bad reception, or an update going out this minute): load the page again, five times at most. What did arrive is kept. The tunes, added later, do not count
-const AGAIN=`<script>{let once=0;addEventListener('error',e=>{const t=e.target;if(t.tagName!=='SCRIPT'||t.async||once++)return;let n=9;try{n=+sessionStorage.again||0;sessionStorage.again=n+1}catch{}if(n<5)setTimeout(()=>location.reload(),1500+n*1500)},true);addEventListener('load',()=>{if(!once)try{delete sessionStorage.again}catch{}})}</script>`;
+const AGAIN=`<script>{let once=0;addEventListener('error',e=>{const t=e.target;if(t.tagName!=='SCRIPT'||t.async||!t.src.includes('/d/')||once++)return;let n=9;try{n=+sessionStorage.again||0;sessionStorage.again=n+1}catch{}if(n<5)setTimeout(()=>location.reload(),1500+n*1500)},true);addEventListener('load',()=>{if(!once)try{delete sessionStorage.again}catch{}})}</script>`;
 const tag=s=>`<script>${s}</script>`;
 const one=h.replace('/*@font*/',()=>faces(f=>`data:font/woff2;base64,${b64(`vendor/${f}.woff2`)}`)).replace('<!--@three-->',()=>tag(three)).replace('<!--@data-->',()=>pack([...parts,...long.map(song)]).map(tag).join('\n'));
 fs.writeFileSync(at('index.html'),one);console.log('index.html',one.length>>10,'KB');
