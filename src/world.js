@@ -220,8 +220,9 @@ world.frame=(dt)=>{
       if(away){G.face=on?G.sd:-G.sd;
         if(G.f<WAD){const far=(G.sd>0?W+34:-34)-px0;sx=lerp(far,near,G.f/WAD);step=Math.floor(Math.abs(sx-far)/11)%2?1:-1;sy=snow+(step>0?1.6:0);r=.11*step}
         else{const v=(G.f-WAD)/(1-WAD);sx=lerp(near,sx,v);sy=lerp(snow,sy,v)+Math.sin(v*Math.PI)*26;r=G.face*(on?-.2:.16)*Math.sin(v*Math.PI)+tilt*v}
-      }else if(!title&&Math.abs(Math.cos(tmp.va))>.35)G.face=fl>0?-1:1;
-      const s=art(G.hk>0?'goose_h':'goose'),fc=G.face,kx=k*(1+G.sq*.12),ky=k*(1-G.sq*.14),c1=Math.cos(r),n1=Math.sin(r),put=(q,s,ox,oy,a,z)=>{const cx=(s.w/2-s.ox)*fc*kx,cy=(s.oy-s.h/2)*ky,CA=Math.cos(a),NA=Math.sin(a);q.position.set((sx+ox*c1-oy*n1+cx*CA-cy*NA)/U,(sy+ox*n1+oy*c1+cx*NA+cy*CA)/U,z);q.rotation.z=a;q.scale.set(s.w/U*fc*kx,s.h/U*ky,1)};
+      }else if(Math.abs(Math.cos(tmp.va))>.2)G.face=Math.cos(tmp.va)>0?-1:1; // it looks where the capybara goes
+      G.tn=G.tn===undefined||away?G.face:clamp(G.tn+Math.sign(G.face-G.tn)*dt*13,-1,1); // and turns round, not over in one frame
+      const s=art(G.hk>0?'goose_h':'goose'),fc=G.tn<0?-1:1,kx=k*(1+G.sq*.12)*Math.max(.3,Math.abs(G.tn)),ky=k*(1-G.sq*.14),c1=Math.cos(r),n1=Math.sin(r),put=(q,s,ox,oy,a,z)=>{const cx=(s.w/2-s.ox)*fc*kx,cy=(s.oy-s.h/2)*ky,CA=Math.cos(a),NA=Math.sin(a);q.position.set((sx+ox*c1-oy*n1+cx*CA-cy*NA)/U,(sy+ox*n1+oy*c1+cx*NA+cy*CA)/U,z);q.rotation.z=a;q.scale.set(s.w/U*fc*kx,s.h/U*ky,1)};
       if(G.b.material.map!==s.tex)G.b.material.map=G.b.material.emissiveMap=s.tex;put(G.b,s,0,0,r,.012*(n+3));
       if(away){const w=art('goose_f'),air=!step;put(G.f1,w,-3*fc*k,(2.6+(step>0?2.4:0))*k,air?fc*.5:0,.012*(n+2.4));put(G.f2,w,4*fc*k,(2.6+(step<0?2.4:0))*k,air?fc*.7:0,.012*(n+2))}}}
   tmp.yb=tmp.yb===undefined?bt:tmp.yb;const tick=tmp.yb!==bt;tmp.yb=bt;
@@ -361,7 +362,7 @@ function bossBits(chicks,tower,neck,bt,tick){
   for(const m of tmp.ck){m.count=m.n;m.visible=m.n>0;m.instanceMatrix.needsUpdate=true}
   tmp.tw.forEach((y,i)=>{const e=tower[0],k=1.2;y.visible=!!e&&i<e[1].yz;if(!y.visible)return;const[o,f]=e,s=o.s;if(tick)y.lag=(Math.sin(bt*.5+i)*.5+(f.x-f.tx)*.012*(i+1)+(i%2?1:-1))*(f.stun>0?1.8:1);y.position.set(o.position.x+(s.hx+(y.lag||0))/U,o.position.y+(s.hy*o.sy-5+i*PILE*k)/U*YS,o.position.z+.012*(i+1));y.scale.set(k,k,1)});
 }
-world.goose=(x,y)=>{const G=tmp.gs;if(!G||G.f<1)return false;const s=1.12+.38*(tmp.tb||0),p=world.at(P.x,P.y+13,(tmp.hy+15)*s);return hyp(x-p[0],y-p[1])<38};world.sat=()=>tmp.gs?tmp.gs.f:0;world.honk=()=>{tmp.gs.hk=.45;tmp.gs.sq=.8;sfx.honk()};
+world.goose=(x,y)=>{const G=tmp.gs;if(!G||G.f<1)return false;const s=1.12+.38*(tmp.tb||0),p=world.at(P.x,P.y+13,(tmp.hy+15)*s);return hyp(x-p[0],y-p[1])<38};world.looks=()=>-tmp.gs.tn;world.sat=()=>tmp.gs?tmp.gs.f:0;world.honk=()=>{tmp.gs.hk=.45;tmp.gs.sq=.8;sfx.honk()};
 world.pals=palN;const ballH=world.ballH=b=>b.own&&b.tgt&&b.tgt.up>.05?24+b.tgt.up*430*clamp(1-hyp(b.x-b.tgt.x,b.y-b.tgt.y)/330,0,1):b.lob&&!b.own?(u=>17+(b.h0||0)*(1-u)+(b.hi?450*(1-u):(b.moon?760:430)*u*(1-u)))(Math.min(1,lobU(b))):(b.pup?34:b.own?b.k==='yuzu'?26:24:b.k==='big'?25:17);
 }
 

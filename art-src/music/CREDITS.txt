@@ -1,2 +1,2 @@
 snow0-4.mp3: footstep_snow_000-004 from Kenney's Impact Sounds (kenney.nl/assets/impact-sounds), CC0, trimmed and levelled.
-honk0-2.mp3: three single honks out of "Geese Honking (loud)", U.S. Fish and Wildlife Service, public domain (commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg), cleaned, slowed down and levelled.
+honk0-2.mp3: three single honks out of "Geese Honking (loud)", U.S. Fish and Wildlife Service, public domain (commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg), all of the same kind of call, cleaned, slowed down and levelled.
