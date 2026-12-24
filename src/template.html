@@ -576,7 +576,7 @@ for(const b of document.querySelectorAll('[data-act]'))b.addEventListener('click
 /* ───────── loop ───────── */
 let last=0,acc=0;
 function frame(n){
-  requestAnimationFrame(frame);const dt=Math.min((n-last)/1000,.1);last=n;if(document.hidden)return;
+  requestAnimationFrame(frame);const dt=Math.min((n-last)/1000,.1);last=n;
   if(S==='title'){acc+=dt;while(acc>=DT){acc-=DT;titleStep(DT)}}
   if(S==='play'){if(hs>0)hs-=dt;else{acc+=dt*slow;while(acc>=DT&&S==='play'&&hs<=0){acc-=DT;step(DT)}if(hs>0)acc=0}}
   if(S!=='pause')ambient(dt);render(dt);side(dt);music();
