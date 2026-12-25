@@ -1,6 +1,6 @@
 // one tap is one tap: a wide thumb read as two fingers, or a finger or a mouse button that bounces, must not turn a hit into a miss. Tapping at nothing still costs
 import {open} from './h.mjs';let bad=0;const ok=(n,v,x='')=>{console.log(v?'PASS':'FAIL',n,v?'':JSON.stringify(x));if(!v)bad++};
-const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>localStorage.setItem('capy_tut4','true'));
+const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>localStorage.setItem('capy_tut5','true'));
 // plan: [ms, down or up, finger, first finger?]. near: a snowball is in reach when it starts, but not in the perfect moment, which stops the clock
 const go=(plan,near,type='touch')=>p.evaluate(async([plan,near,type])=>{await new Promise(r=>setTimeout(r,300));const st=document.getElementById('stage');
   G.begin();for(let i=0;i<1200&&(G.run.phase!=='fight'||!G.foes.length);i++)G.step(1/120);const P=G.P;P.hp=3;G.foes.forEach(f=>{f.stun=99;f.str=null});G.bullets.length=0;P.cd=0;P.tapT=0;G.hs=0;

@@ -1,4 +1,4 @@
-import {open} from './h.mjs';const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>{localStorage.setItem('capy_tut4','true')});
+import {open} from './h.mjs';const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>{localStorage.setItem('capy_tut5','true')});
 for(const st of[5,10,15,20,25]){await p.evaluate(s=>{G.begin();G.run.stage=s-2;G.take(null)},st);await p.waitForTimeout(600);
  // the last one standing is a snowman, and it is beaten the ordinary way: it ends on its head
  const left=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const f=mkFoe('snowman');f.x=195;f.y=300;f.mode='idle';foes=[f];run.queue=[];await w(300);run.phase='fight';f.hp=.1;hitFoe({x:f.x,y:f.y,vx:0,vy:-300,own:1,dmg:3,perf:0,t:1},f);for(let i=0;i<20;i++){await w(150);if(S==='draft')break}await w(300);return[S,world.pool('foe').live.size,world.pool('foe').free.map(o=>+o.q.rotation.z.toFixed(2)).join()]});

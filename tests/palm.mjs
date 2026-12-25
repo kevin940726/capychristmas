@@ -1,6 +1,6 @@
 // a palm or a finger that rests on the edge of the phone must not take the stick or kill the buttons
 import {open} from './h.mjs';let bad=0;const ok=(n,v,x='')=>{console.log(v?'PASS':'FAIL',n,v?'':JSON.stringify(x));if(!v)bad++};
-const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>localStorage.setItem('capy_tut4','true'));
+const{b,p,errs}=await open({locale:'en-US'});await p.evaluate(()=>localStorage.setItem('capy_tut5','true'));
 const cdp=await p.context().newCDPSession(p),at=new Map(),send=(type,l)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:l.map(([id,[x,y]])=>({id,x,y}))}),ms=t=>p.waitForTimeout(t);
 const down=async(id,x,y)=>{at.set(id,[x,y]);await send('touchStart',[...at])},up=async id=>{const q=[[id,at.get(id)]];at.delete(id);await send('touchEnd',q)}; // "touchEnd" lists the fingers that lift
 const drag=async(id,dx,n=8)=>{for(let i=0;i<n;i++){const[x,y]=at.get(id);at.set(id,[x+dx/n,y]);await send('touchMove',[...at]);await ms(16)}};

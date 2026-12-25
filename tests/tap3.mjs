@@ -1,7 +1,7 @@
 import {open} from './h.mjs';const{b,c,p,errs}=await open();const ok=(n,v)=>console.log(v?'PASS':'FAIL',n);const w=ms=>p.waitForTimeout(ms);
 const cdp=await c.newCDPSession(p);let pt=null;const send=t=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:pt?[{x:pt[0],y:pt[1],id:1}]:[]});
 const down=(x,y)=>(pt=[x,y],send('touchStart')),move=(x,y)=>(pt=[x,y],send('touchMove')),up=()=>(pt=null,send('touchEnd')),tap=async()=>{await down(200,700);await w(20);await up()};
-await p.evaluate(()=>localStorage.setItem('capy_tut4','true'));await p.tap('#start');await w(1250);
+await p.evaluate(()=>localStorage.setItem('capy_tut5','true'));await p.tap('#start');await w(1250);
 const st=()=>p.evaluate(()=>({x:G.P.x,cd:G.P.cd,mx:G.P.cdMax,seg:G.P.seg,n:G.run.n,perf:G.run.perf,rel:G.run.rel,fails:G.run.fails,hp:G.P.hp,combo:G.P.combo,sp:Math.hypot(G.P.vx,G.P.vy),vx:G.P.vx,own:G.bullets.filter(b=>b.own).map(b=>[b.k,b.dmg,b.tgt===G.foes[0]])}));
 const calm=()=>p.evaluate(()=>{G.TUNE.speed=1;G.TUNE.freeze=.05;G.bullets.length=0;const P=G.P;P.inv=0;P.x=195;P.y=540;P.cd=0;P.buf=0;P.hp=3;G.run.dirT=99;G.run.zen=0;G.foes.forEach((f,i)=>{f.x=f.tx=[70,320,195][i];f.y=f.ty=215;f.idle=99;f.hp=f.max=99;f.wind=0;f.str=null})});
 // a ball parked at a chosen arrival time: it creeps so slowly that tau stays put while the touch travels through the browser

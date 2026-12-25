@@ -8,7 +8,7 @@ const HOME={x:195,y:506},WARN=2.8,SHUT=1.5,REST=2.5,ZMIN=8; // the closing snow:
 const stallT=n=>15+.5*Math.min(n,40)+(n%5?0:15); // seconds of fight before it starts: 15 at first, later in harder stages, much later for a boss
 const STRETCH=29,RING=36,GRACE=.045,BONK=24,SPLASH=42;
 const early=()=>Math.max(0,1-(run.stage-1)/4); // the first four stages forgive more: 1 at stage 1, 0 from stage 5
-const winT=()=>(clamp(TUNE.win-.0055*lvl(),.1-Math.min(.034,.0017*Math.max(0,run.stage-22)),.22)+.09*early())*(1+SK.eyes[run.up.eyes]/100),perfT=()=>Math.max(.045,winT()*.3),lockS=()=>TUNE.lock*(1-.12*early())*(run.tut?.6:1+.5*Math.min(3,P.miss)); // misses in a row lock longer: 1, 1.5, 2, 2.5 s
+const winT=()=>(clamp(TUNE.win-.0055*lvl(),.1-Math.min(.034,.0017*Math.max(0,run.stage-22)),.22)+.09*early())*(1+SK.eyes[run.up.eyes]/100),perfT=()=>Math.max(.045,winT()*.3),lockS=()=>TUNE.lock*(1-.12*early())*(1+.5*Math.min(3,P.miss)); // misses in a row lock longer: 1, 1.5, 2, 2.5 s
 const off=b=>hyp(b.lx-P.x,(b.ly-P.y)*(b.ly<P.y?.75:1)); // a ball behind you passes over your head on its way down, so it looks nearer than its mark
 const reach=()=>40+10*early()+(run.up.eyes>2?12:0); // how far from a mark you can still catch
 // what each skill is worth at level 0, 1, 2, 3. The cards read the same numbers
@@ -89,7 +89,7 @@ function startStage(){
   if(isBoss()){const id=bossOf(n);boss=mkFoe(id);foes=[boss];run.queue=[];boss.script=SCRIPT[id]();run.hpMax=boss.max;banner={t:0,d:1.8,top:L.ding,a:L.attempt(n),b:bossName(id,n)};run.pals=id==='twin'?Math.min(4,loopN()):0;
     if(loopN()>1)for(const k of['kid','croc','duck','fox'].slice(loopN()%2,loopN()%2+2)){const f=mkFoe(k);foes.push(f);run.hpMax+=f.max}} // from the second time round it brings company
   else{let w=WAVES[n];if(!w){w=[];for(let i=0;i<Math.min(10,6+Math.floor((n-28)/5));i++)w.push(pick(['kid','elfy','duck','uncle','snowman','faker','curver','croc','orb','fox','bill','thirty']))}
-    if(n===1&&!store.get('tut4',false))run.tut=1;
+    run.tut=0;if(n<3&&!store.get('tut5',false)&&(store.get('far',0)<3||store.get('need',false))||wantHelp){run.tut=run.teach=1;run.ask=wantHelp;wantHelp=false}
     if(n>=3&&store.get('far',0)<n)store.set('far',n);if(n===1&&!run.tut&&store.get('far',0)>=3)w=['kid','elfy','kid']; // whoever has been here before starts with a full yard
     run.queue=w.map(mkFoe);run.hpMax=run.queue.reduce((a,f)=>a+f.max,0);
     const nw=[...new Set(w)].filter(k=>!run.met[k]);const lk=w[w.length-1];if(!nw.length)run.met[lk]++;for(const k of nw)run.met[k]=1;run.fresh=nw.slice(); // only newcomers are introduced, standing on the card
@@ -133,6 +133,7 @@ function lob(f,k,sx,sy,o={}){
   else if(o.red&&(camping()||f.lastL))[x,y]=camping()?[P.x,P.y]:f.lastL;                      // red ones land where you just were
   else if(!run.tut&&!camping()&&rng()<.16&&reachable(P.x,P.y,at))[x,y]=[P.x,P.y]; // some are still meant for you
   else[x,y]=landing(f,at);
+  if(run.tut&&!o.red&&hyp(x-P.x,y-P.y)<95)[x,y]=inYard(P.x+(P.x<YARD.x?110:-110),P.y,.8); // far enough to have to run
   if(!boss&&!camping()){const no=(u,v)=>bullets.some(b=>b.lob&&!b.own&&!b.dead&&b.src!==f&&!b.red!==!o.red&&Math.abs(b.T-b.t-T)<.55&&hyp(b.lx-u,b.ly-v)<SPLASH+26); // "stand here" and "leave" never on one spot at one time
     for(let i=0;i<8&&no(x,y);i++){const a=rng()*TAU;[x,y]=dry(...inYard(x+Math.cos(a)*70,y+Math.sin(a)*70,.9,soon()),24)}}
   if(!o.red){[x,y]=inYard(x,y,1,soon());y=Math.min(y,Math.max(YARD.y,618))} // not under the thumb
@@ -140,6 +141,15 @@ function lob(f,k,sx,sy,o={}){
   if(!o.red){f.lastL=[x,y];run.land.push({x,y,t:at})}
   return shoot(k,sx,sy,0,0,{src:f,h0:HAND[f.type]??34,lob:1,moon:run.ar.moon,sx,sy,lx:x,ly:y,T,...o});
 }
+/* Learning happens inside stage 1, with its own snowballs. The first one does not land until you stand on its mark, and then waits right above you for the tap. Help is only drawn for whoever hesitates.
+   A snowball hit without any waiting ends it, so whoever knows the game never notices. After a hit with help the next one comes down by itself; miss it and the one after waits again */
+let wantHelp=false; // asked for in the settings
+const lesson=()=>bullets.find(b=>b.lob&&!b.own&&!b.red&&!b.dead),inRing=b=>hyp(b.lx-P.x,b.ly-P.y)<=reach();
+function waits(b,dt){const on=inRing(b),left=b.T-b.t-(on?.04:.75),go=clamp(on?left:dt*left/.3,0,dt);if(go<dt*.5)b.held=(b.held||0)+dt;b.over=on&&left<.001?(b.over||0)+dt:0;return go}
+function learnt(b){if(b.held>.35){run.teach=0;run.aided=1;if(!run.ask)store.set('need',true);return} // need: got this far only with help, so stage 3 does not count as knowing how
+  run.tut=0;store.set('tut5',true);if(run.aided){run.tip=4;float(P.x,P.y-80,L.good,20,'#f4ecd8',1.2)}}
+function helpStep(dt){const b=lesson(),on=b&&inRing(b);run.still=b&&!on&&!P.moving?(run.still||0)+dt:0;
+  run.show=!b?'':on?b.over>.2?'tap':'':run.still>(run.ask?0:.7)||b.held>.3?'go':''}
 const camping=()=>!run.tut&&!tight()&&P.camp>4; // rooted to one spot: nothing is thrown there any more, except the red ones
 const lobU=b=>{if(!b.hang)return b.t/b.T;const m=(b.T-HANG)*.62;return b.t<m?b.t/(b.T-HANG):b.t<b.T-(b.T-HANG)*.22?.62+.03*(b.t-m)/(b.T-m):lerp(.65,1,(b.t-b.T+(b.T-HANG)*.22)/((b.T-HANG)*.22))};
 /* No stage goes on for ever: after stallT seconds the snow closes in, like the circle in a battle royale, again and again until there is one place left to stand and the only way out is to hit back. A line on the ground shows the yard to come, off centre and leaning away from where you stand; then the bank slides in as far as the line.
@@ -174,6 +184,7 @@ const SAFE=.15; // nothing can hurt you until this long after the ball you hit w
 function landed(b){ // nobody caught it
   b.dead=true;const d=hyp(b.lx-P.x,b.ly-P.y);if(!b.red&&d<=reach())run.gone=time;sfx.plop();sparks(b.lx,b.ly,-1.57,b.red?9:5,b.red?'#ff7a6a':'#fff');if(b.red)for(const o of run.obs)if(o.k==='pile'&&hyp(o.x-b.lx,o.y-b.ly)<o.r+SPLASH*.7)crumble(o);if(run.phase!=='fight')return;
   if(P.safe>0&&d<=reach())return;
+  if(run.tut&&!b.red){run.teach=1;if(d<=reach())float(P.x,P.y-62,L.late,17,'#fff',1.1)}
   if(!b.red&&b.src&&foes.includes(b.src)&&d>BONK&&b.src.stun<=0){b.src.gloat=.75;if(run.t-(run.hehT||-9)>1.2){run.hehT=run.t+rnd(2.5);sfx.heh()}}
   if(b.red&&run.up.graze&&P.inv<=0&&d>SPLASH&&d<=SPLASH+NEAR&&foes.includes(b.src)){P.say=1;for(const o of foes)o.daze=0;for(const o of run.up.graze>2?foes:[b.src]){o.daze=6;if(!o.boss){o.stun=Math.max(o.stun,1.5);o.str=null;o.wind=0;teles=teles.filter(t=>t.f!==o)}}} // it lands beside you and you do not react
   if(d<=(b.red?SPLASH:BONK)){if(!b.red&&P.inv<=0)P.late=1;hurt(b.src?b.src.type:null,b.red);return}
@@ -210,8 +221,7 @@ function playBeat(f,b,i){
 function enlist(){const cap=run.stage<3?2:run.stage<11?3:run.stage<16?4:run.stage<22?5:run.stage<44?6:7;while(run.queue.length&&foes.length<cap)foes.push(run.queue.shift())}
 function director(dt){
   enlist();
-  if(run.tut===1){if(run.moved>45||run.ft>7)run.tut=2;return}
-  if(run.tut===2){if(run.n>=2){run.tut=0;run.tip=4;store.set('tut4',true);float(P.x,P.y-80,L.good,20,'#f4ecd8',1.2)}else if(bullets.some(b=>!b.own)||foes.some(f=>f.wind>0||f.str))run.dirT=Math.max(run.dirT,.5)}
+  if(run.tut&&(bullets.some(b=>!b.own)||foes.some(f=>f.wind>0||f.str)))run.dirT=Math.max(run.dirT,.5); // one snowball at a time while learning
   if(run.stage>5&&!boss&&run.dirT>.7&&run.dirT<50&&!teles.length&&!foes.some(f=>f.wind>0||f.str)&&!bullets.some(b=>!b.own&&!b.dead))run.dirT=.7; // never a long silence
   if((run.dirT-=dt*(!boss&&run.stage>1&&foes.length+run.queue.length===1?1.5:1))>0)return; // the last one standing hurries up
   if(!boss&&bullets.filter(b=>b.lob&&!b.own&&!b.dead).length>=(run.stage<30?3:4)){run.dirT=.12;return} // more marks than that and nobody chooses, they only react
@@ -304,6 +314,7 @@ function tap(early){ // early: the finger landed before anything was in reach
   const q=early?[]:bullets.filter(ripe);
   if(!q.length&&!early){const s=bullets.find(lunge);if(s){ // it looks like it touches, so it counts: a stretch, never a perfect one
     const d=hyp(s.lx-P.x,s.ly-P.y)||1;[P.x,P.y]=inYard(P.x+(s.lx-P.x)/d*STRETCH*.7,P.y+(s.ly-P.y)/d*STRETCH*.7);P.tapT=.07;P.safe=Math.max(0,s.T-s.t)+GRACE+SAFE;P.legs=0;P.miss=0;P.zip=SK.zip[run.up.zip];const h=P.hot;P.hot=0;block(s,false,0,false);P.hot=h;return}}
+  if(!q.length&&run.tut){const b=lesson();if(b)float(P.x,P.y-62,inRing(b)?L.soon:L.far,17,'#fff',.9);return} // trying things out is free while learning
   if(!q.length){const s=bullets.find(b=>b.lob&&!b.own&&!b.red&&!b.soon&&tauOf(b)<winT()+.3);if(s){s.soon=1;P.cd=P.cdMax=.12;float(P.x,P.y-62,L.soon,15,'#fff',.9);return} // one tap too early for each snowball is forgiven
     rings.push({x:P.x,y:P.y,r:RING,t:0,d:.2});const red=bullets.some(b=>b.red&&tauOf(b)<=winT()+.12);{const far=!red&&bullets.some(b=>b.lob&&!b.own&&!b.red&&!b.dead&&b.T-b.t<=winT()+.1&&off(b)>reach());if(far)rings.push({x:P.x,y:P.y,r:reach(),t:0,d:.9,arm:1});fail(red,far)}return}
   P.tapT=.07;P.safe=Math.max(...q.map(tauOf))+GRACE+SAFE;const dash=Math.min(SK.dash[run.up.dash],P.legs),just=run.up.just&&P.legs>0&&P.since<=JUST;P.legs=0;P.miss=0;P.zip=SK.zip[run.up.zip];if(just)float(P.x+40,P.y-44,L.just,15,'#ffd84d',.6);let best=null;
@@ -319,7 +330,7 @@ function lock(s){unstreak();P.cd=P.cdMax=s;P.ready=0} // hands full of snow. You
 const mult=()=>(1+Math.min(P.combo,60)*.1)*(1+loopN()*.25)*(run.x2?2:1); // endless stages are worth more and more
 const VAL={ball:100,ice:180,shard:50,burst:260,big:300};
 function block(b,perf,dash,just){ // back it goes. Returns the ball if it became a big one
-  const u=run.up;run.n++;P.combo+=1;run.best=Math.max(run.best,P.combo);if(perf){if(run.stage<4&&!run.tut)run.dirT=Math.min(run.dirT,.12);run.perf++;run.pfs++;run.tip=Math.min(run.tip,.5)}if(!b.lob)run.fanTip=Math.min(run.fanTip,.4);run.score+=VAL[b.k]*(perf?4:1)*mult();
+  if(run.tut&&b.lob)learnt(b);const u=run.up;run.n++;P.combo+=1;run.best=Math.max(run.best,P.combo);if(perf){if(run.stage<4&&!run.tut)run.dirT=Math.min(run.dirT,.12);run.perf++;run.pfs++;run.tip=Math.min(run.tip,.5)}if(!b.lob)run.fanTip=Math.min(run.fanTip,.4);run.score+=VAL[b.k]*(perf?4:1)*mult();
   const nt=SONG[run.song++];if(run.song>=SONG.length){run.song=0;run.score+=3000*mult();float(P.x,P.y-96,L.song,22,'#ffd84d',1.6);sparks(P.x,P.y-40,-1.57,16,'#ffd84d');band('answ3',.3,2.2)}
   const a=Math.atan2(b.y-P.y,b.x-P.x);sparks(b.x,b.y,a,perf?9:5,perf?'#ffe39a':'#dff6ff');rings.push({x:b.x,y:b.y,r:perf?20:13,t:0,d:.34,stamp:1,a:rnd(-.35,.35)});
   if(perf)sfx.great(nt);else sfx.good(nt);if(!perf)stop(.03);buzz(perf?30:20);addShake(perf?.14:.07);if(dash)float(P.x-36,P.y-40,L.dash,14,'#9ff0e4',.6);
@@ -347,7 +358,7 @@ function bigOne(b){ // a perfect: time stops, and the big one goes
 function hurt(src,red){
   if(red&&run.up.zip>2&&P.zip>0){P.zip=Math.max(P.zip,.25);return}
   if(P.inv>0||P.safe>0||run.phase!=='fight')return;
-  parts.push(...Array.from({length:9},()=>({k:'snow',x:P.x,y:P.y-8,vx:rnd(-150,150),vy:rnd(-190,-30),g:520,t:0,d:rnd(.35,.6),r:rnd(2,5)})));P.ouch=.7;lock(.6);
+  parts.push(...Array.from({length:9},()=>({k:'snow',x:P.x,y:P.y-8,vx:rnd(-150,150),vy:rnd(-190,-30),g:520,t:0,d:rnd(.35,.6),r:rnd(2,5)})));P.ouch=.7;if(!run.tut)lock(.6);
   if(run.tut||run.free){P.inv=1;sfx.hurt();addShake(.3);blast();return} // the first one of its kind only knocks you over
   buzz(80);P.hp--;if(run.up.yuzu&&foes.length){const f=foes.find(f=>f.type===src)||pick(foes),b=send(shoot('ball',P.x,P.y-40,0,0,{}),f,420,run.up.yuzu);b.k='yuzu';b.r=9;b.fruit=1}P.yam=0;foes.forEach((f,i)=>{f.gloat=.8+i%3*.12});P.inv=P.hp===1?2.2:1.5;run.zen=0;run.noHit=false;sfx.hurt();hs=Math.max(hs,.12);addShake(.85);
   parts.push({k:'yuzu',x:P.x,y:P.y-40,vx:rnd(-90,90),vy:-260,g:700,t:0,d:1,r:8});blast();
@@ -423,10 +434,10 @@ function walk(dt){
 function titleStep(dt){walk(dt);if(P.moving||P.arm>0)run.idle=0;else if((run.idle=(run.idle||0)+dt)>14&&P.hp<5){run.idle=0;P.hp++;P.pop=.6;sfx.plop()} // stand still long enough and somebody adds a yuzu. No comment
   P.arm=Math.max(0,P.arm-dt*4.5);P.pop=Math.max(0,P.pop-dt*4);for(const q of prints)q.t+=dt}
 function skip(){if(run.phase==='intro'&&run.pt>(boss?.9:.3)&&banner){run.pt=9;banner.d=Math.min(banner.d,banner.t+.2)}else if(run.phase==='clear'&&run.pt>(isBoss()?clearT()+.6:.75)||run.phase==='dead'&&run.pt>.4)run.pt=9}
-function nudge(){P.arm=1;P.armA=P.face;P.pop=.6;run.n++;sfx.swing()} // a tap on the title: it headbutts the air
+function nudge(){P.arm=1;P.armA=P.face;P.pop=.6;sfx.swing()} // a tap on the title: it headbutts the air
 function step(dt){
   if(P.buf){P.buf=0;tap()}
-  run.t+=dt;run.pt+=dt;const real=dt;if(run.redHint>0)run.redHint-=dt;if(run.tip>0)run.tip-=dt;if(run.fanTip>0)run.fanTip-=dt;if(run.laneTip>0)run.laneTip-=dt;if(P.combo>9&&fightNow()&&(run.st=(run.st||0)-dt)<0){run.st=.3;parts.push({k:'steam',x:P.x+rnd(-7,7),y:P.y-52,vx:rnd(-6,6),vy:-34,g:0,t:0,d:1,r:rnd(4,7)})}if(run.phase==='clear'&&run.pt>.35&&!P.moving&&P.arm<=0)P.face=Math.PI/2;if(run.tut===2&&P.cd>0)run.lh=1.4;else if(run.lh>0)run.lh-=dt;if(run.yzTip>0)run.yzTip-=dt;if(run.zen>0)run.zen-=dt;const wd=dt*pace();
+  run.t+=dt;run.pt+=dt;const real=dt;if(run.redHint>0)run.redHint-=dt;if(run.tip>0)run.tip-=dt;if(run.fanTip>0)run.fanTip-=dt;if(run.laneTip>0)run.laneTip-=dt;if(P.combo>9&&fightNow()&&(run.st=(run.st||0)-dt)<0){run.st=.3;parts.push({k:'steam',x:P.x+rnd(-7,7),y:P.y-52,vx:rnd(-6,6),vy:-34,g:0,t:0,d:1,r:rnd(4,7)})}if(run.phase==='clear'&&run.pt>.35&&!P.moving&&P.arm<=0)P.face=Math.PI/2;if(run.yzTip>0)run.yzTip-=dt;if(run.zen>0)run.zen-=dt;const wd=dt*pace();
   walk(dt);for(const q of prints)q.t+=dt;
   P.inv=Math.max(0,P.inv-dt);P.safe=Math.max(0,P.safe-wd);P.arm=Math.max(0,P.arm-dt*4.5);P.tapT=Math.max(0,P.tapT-dt);P.ouch=Math.max(0,P.ouch-dt);P.pop=Math.max(0,P.pop-dt*4);P.say=Math.max(0,P.say-dt);
   P.deny=Math.max(0,P.deny-dt*5);P.ready=Math.max(0,P.ready-dt*3.5);
@@ -440,7 +451,7 @@ function step(dt){
   const fight=run.phase==='fight';if(fight)run.ft+=dt;
   run.hpShown+=(hpLeft()-run.hpShown)*Math.min(1,dt*7);
   dt=wd;run.wt+=dt;zoneStep(dt,fight);P.shove=Math.max(0,P.shove-dt);
-  if(fight&&(!boss||foes.some(f=>!f.boss)))director(dt);yuzuStep(real,fight);spudStep(real);
+  if(fight&&(!boss||foes.some(f=>!f.boss)))director(dt);yuzuStep(real,fight);spudStep(real);if(run.tut&&fight)helpStep(real);
 
   for(const f of foes){
     f.t+=dt;f.flash=Math.max(0,f.flash-dt*7);f.sq=Math.max(0,f.sq-dt*5);if(f.kn>0)f.kn-=dt;f.swat=Math.max(0,f.swat-dt*4);if(f.stun>0)f.stun-=dt;if(f.ice>0)f.ice-=dt;if(f.daze>0)f.daze-=dt;if(f.gloat>0)f.gloat-=real;if(f.chew>0){const c=Math.ceil(f.chew*3);f.chew-=dt;if(Math.ceil(f.chew*3)<c){for(let i=0;i<4;i++)parts.push({k:'s',c:'#c98a4a',x:f.x+rnd(-8,8),y:f.y-34,vx:rnd(-70,70),vy:rnd(-60,40),g:600,t:0,d:rnd(.3,.5)});sfx.plop()}}
@@ -475,7 +486,7 @@ function step(dt){
   for(const h of hazards){h.y+=h.v*dt;if(h.y>top-20){h.dead=true;sfx.plop();crumbs(h.x,h.y,8);continue}for(const o of run.obs)if(solid(o)&&Math.abs(h.x-o.x)<o.r+20&&Math.abs(h.y-o.y)<o.r+8){if(o.k==='pile')crumble(o);h.dead=true;sfx.plop();sparks(h.x,h.y,-1.57,10,'#fff')}if(h.dead)continue;if(Math.abs(P.x-h.x)<37&&Math.abs(P.y-h.y)<34)hurt(h.src);if(h.y>FIELD_BOTTOM+90){h.dead=true;sparks(h.x,h.y-50,-1.57,8,'#fff')}}
 
   for(let i=0;i<bullets.length;i++){
-    const b=bullets[i];if(b.dead)continue;b.px=b.x;b.py=b.y;b.t+=dt;
+    const b=bullets[i];if(b.dead)continue;b.px=b.x;b.py=b.y;b.t+=run.tut&&run.teach&&fight&&b.lob&&!b.own&&!b.red?waits(b,dt):dt;
     if(b.delay>0){b.delay-=dt;continue}
     if(b.own){const dt=real;
       if(b.home){if(!foes.includes(b.tgt)||b.hit&&b.hit.includes(b.tgt))b.tgt=b.hit?nearest(b,foes.filter(o=>!b.hit.includes(o))):target(null,b);const f=b.tgt;if(f){const a=Math.atan2(f.y-b.y,f.x-b.x),v=hyp(b.vx,b.vy),k=Math.min(1,b.home*dt);b.vx=lerp(b.vx,Math.cos(a)*v,k);b.vy=lerp(b.vy,Math.sin(a)*v,k)}}

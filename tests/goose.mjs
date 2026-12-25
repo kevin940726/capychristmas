@@ -1,10 +1,10 @@
 // the goose: on the head at home, honks when touched, comes at ten hits in a row, leaves when the row breaks, and never changes the fight
 import {open} from './h.mjs';let bad=0;const ok=(n,v,x='')=>{console.log(v?'PASS':'FAIL',n,v?'':JSON.stringify(x));if(!v)bad++};
 const{b,p,errs}=await open({locale:'en-US'}),w=t=>p.waitForTimeout(t),sat=()=>p.evaluate(()=>world.sat()),is=(v,t=5000)=>p.waitForFunction(v=>world.sat()===v,v,{timeout:t}).then(()=>true,()=>false);
-await p.evaluate(()=>{localStorage.setItem('capy_tut4','true');window.honks=0;const f=sfx.honk;sfx.honk=v=>{honks++;f(v)}});const honks=()=>p.evaluate(()=>honks);
+await p.evaluate(()=>{localStorage.setItem('capy_tut5','true');window.honks=0;const f=sfx.honk;sfx.honk=v=>{honks++;f(v)}});const honks=()=>p.evaluate(()=>honks);
 ok('at home it sits on the head',await is(1));
 const xy=h=>p.evaluate(h=>{const f=document.getElementById('c').getBoundingClientRect(),q=world.at(G.P.x,G.P.y+13,h),k=f.width/390;return[f.left+q[0]*k,f.top+q[1]*k]},h);
-await p.touchscreen.tap(...await xy(100));await w(100);ok('touched, it honks',await honks()===1,await honks());const n=await p.evaluate(()=>G.run.n);await p.touchscreen.tap(...await xy(-60));await w(100);ok('a tap on the snow is still a headbutt',await honks()===1&&await p.evaluate(()=>G.run.n)===n+1);
+await p.touchscreen.tap(...await xy(100));await w(100);ok('touched, it honks',await honks()===1,await honks());const n=await p.evaluate(()=>G.P.arm);await p.touchscreen.tap(...await xy(-60));await w(100);ok('a tap on the snow is still a headbutt',await honks()===1&&n===0&&await p.evaluate(()=>G.P.arm)>0);
 // it looks where the capybara walks, at home and in a fight
 const looks=async x=>{await p.evaluate(x=>G.setPad(x,0),x);await w(500);const l=await p.evaluate(()=>world.looks());await p.evaluate(()=>G.setPad(null));await w(120);return l};
 ok('it turns with the capybara',await looks(-1)===-1&&await looks(1)===1&&await looks(-1)===-1);

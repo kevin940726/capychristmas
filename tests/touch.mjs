@@ -1,7 +1,7 @@
 // what a phone may do by itself with a finger on the glass. ENGINE=webkit node touch.mjs asks Safari's engine
 import {open} from './h.mjs';let bad=0;const ok=(n,v,x='')=>{console.log(v?'PASS':'FAIL',n,v?'':JSON.stringify(x));if(!v)bad++};
 const{b,p,errs}=await open({locale:'en-US'}),w=t=>p.waitForTimeout(t),S=()=>p.evaluate(()=>G.S);
-await p.evaluate(()=>{localStorage.setItem('capy_tut4','true');window.seen=[];addEventListener('touchstart',e=>seen.push([e.target.id||e.target.className||e.target.tagName,e.defaultPrevented]))});
+await p.evaluate(()=>{localStorage.setItem('capy_tut5','true');window.seen=[];addEventListener('touchstart',e=>seen.push([e.target.id||e.target.className||e.target.tagName,e.defaultPrevented]))});
 // a touch nobody can see coming: true when the page kept it from the phone
 const held=(q,type='touchstart')=>p.evaluate(([q,type])=>{const e=typeof q==='string'?document.querySelector(q):document.elementFromPoint(...q);if(!e)return'nothing at '+q;const v=new Event(type,{bubbles:true,cancelable:true});e.dispatchEvent(v);return v.defaultPrevented},[q,type]);
 ok('title: the snow',await held([195,500])===true);ok('title: the logo',await held('#logo')===true);ok('title: a button still clicks',await held('#start')===false);

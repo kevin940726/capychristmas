@@ -29,7 +29,7 @@ function lightsOut(k){g.save();g.fillStyle=`rgba(4,7,24,${.7*k})`;g.fillRect(0,0
 function render(dt=0){
   g=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
   if(S==='title'){const k=W/$('frame').clientWidth,top=($('label').offsetTop+$('label').offsetHeight)*k,bot=document.querySelector('#title .foot').offsetTop*k,gap=bot-top;world.tz=clamp(gap/262,.85,1.08);world.ty=top+gap*.6}
-  if(world.ok)world.frame(dt);g.setTransform(SC,0,0,SC,0,0);if(S==='title'){if(!world.ok)return;if(pad)controls();const k=run.moved>60?run.n?'ready':'tapTry':'hold';if($('hint').dataset.k!==k+lang){$('hint').dataset.k=k+lang;$('hint').textContent=L[k]}return}
+  if(world.ok)world.frame(dt);g.setTransform(SC,0,0,SC,0,0);if(S==='title'){if(!world.ok)return;if(pad)controls();return}
   const fight=run.phase==='fight',zs=world.scale();
   if(tmpN(dt)>.01)lightsOut(tmpN(0));
   if(nt>.3)for(const b of bullets){if(!b.lob||b.own||b.dead)continue;const o=at(b.lx,b.ly,0),r=b.red?SPLASH:reach()-9,rx=(at(b.lx+r,b.ly,0)[0]-at(b.lx-r,b.ly,0)[0])/2,ry=(at(b.lx,b.ly+r,0)[1]-at(b.lx,b.ly-r,0)[1])/2,k=1+Math.min(1.5,Math.max(0,b.T-b.t)*1.25),c=b.red?'255,90,70':P.cd<=0&&canHit(b)?prime(b)?'255,205,90':'255,255,255':'150,180,255';g.globalAlpha=nt*clamp(b.t*4,0,1);ell(o[0],o[1],rx,ry,`rgba(${c},.16)`,`rgba(${c},.95)`,3);ell(o[0],o[1],rx*k,ry*k,null,`rgba(${c},.75)`,2.4);g.globalAlpha=1} // in the dark the marks give off their own light
@@ -74,13 +74,28 @@ function render(dt=0){
   if(P.say>0)speech('……',hd[0]+30,hd[1]-20);
   if(flash>0){g.fillStyle=`rgba(255,246,230,${flash*.16})`;g.fillRect(0,0,W,H)}
   if(S!=='draft'&&S!=='over'&&S!=='end'&&S!=='pause')hud();controls();
+  if(S==='play'&&fight&&run.tut&&run.show)guide(lesson());
+}
+// a hand, drawn from the fingertip
+const HANDS=[[-5,0,10,30,5],[4,13,9,20,4.5],[12,15,9,20,4.5],[20,18,8,18,4],[-5,20,33,26,11]];
+function hand(x,y,k=1){g.save();g.translate(x,y);g.rotate(-.22);g.scale(k,k);g.lineJoin='round';for(const pass of[0,1]){for(const[a,b,w,h,r]of HANDS)rr(a,b,w,h,r,pass?C.paper:C.ink,pass?null:C.ink,5);g.save();g.translate(-3,34);g.rotate(-.75);rr(-5,-17,10,24,5,pass?C.paper:C.ink,pass?null:C.ink,5);g.restore()}
+  g.strokeStyle='#cdb48c';g.lineWidth=1.6;g.lineCap='round';for(const u of[4.5,12.5,20.5]){g.beginPath();g.moveTo(u,20);g.lineTo(u,28);g.stroke()}g.restore()}
+function keycaps(x,y,ux,uy){for(const[i,j]of[[0,-1],[-1,0],[0,0],[1,0]]){const dx=i,dy=i||j?j:1,on=dx*ux+dy*uy>.38,X=x+i*37,Y=y+j*37+(on&&time*2.4%1<.5?3:0);patch(X-16,Y-16,32,32,8,on?'#ffd668':C.paper,on?'#d9a93c':'#dcc7a2');const a=Math.atan2(dy,dx),c=Math.cos(a)*7,s=Math.sin(a)*7;poly([[X+c,Y+s],[X-c*.6-s,Y-s*.6+c],[X-c*.6+s,Y-s*.6-c]],C.ink)}} // the arrow keys, and which of them to hold
+function chip(s,x,y,z,b){g.font=`900 ${z}px ${FONT}`;const w=Math.min(W-20,g.measureText(s).width+32),h=z*1.35+14;x=clamp(x,w/2+10,W-w/2-10);if(b&&Math.abs(b[1]-y)<h/2+18&&Math.abs(b[0]-x)<w/2+16)y=b[1]-h/2-18;patch(x-w/2,y-h/2,w,h,14);txt(s,x,y+.5,z,C.ink,{max:w-20});return x}
+function guide(b){ // for whoever hesitates in the very first fight: where to run and how, or that now is the moment to tap
+  if(!b)return;const p=at(P.x,P.y,0),m=at(b.lx,b.ly,0);
+  if(run.show==='tap'){const y=Math.min(p[1]+58,H-92),u=time*1.5%1,down=u<.35?Math.sin(u/.35*Math.PI):0,x=chip(touchUI?L.tapNow:L.tapKey,p[0],y+down*2,26);if(touchUI){if(u>.15&&u<.75){const e=(u-.15)/.6;g.globalAlpha=1-e;ell(x+26,y+16,8+e*30,8+e*30,null,'#fff',4);g.globalAlpha=1}hand(Math.min(x+26,W-46),y+18+(1-down)*12)}return}
+  const dx=m[0]-p[0],dy=m[1]-p[1],d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d,to=d-30;
+  if(to>44){g.lineCap='round';g.setLineDash([1,13]);g.lineDashOffset=-time*40%14;for(const[c,w]of[[C.ink,9],['#fff',5.5]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0]+ux*32,p[1]+uy*32);g.lineTo(p[0]+ux*(to-12),p[1]+uy*(to-12));g.stroke()}g.setLineDash([]);g.lineJoin='round';for(const[c,w]of[[C.ink,9],['#fff',5.5]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const[i,a]of[[0,-9],[1,0],[2,9]]){const q=i===1?to:to-9;g[i?'lineTo':'moveTo'](p[0]+ux*q-uy*a,p[1]+uy*q+ux*a)}g.stroke()}}
+  const up=b.ly<P.y-60,z=at(b.x,b.y,world.ballH(b)),x=up?m[0]:p[0],y=up?m[1]-66:at(P.x,P.y+13,62+P.hp*PILE)[1]-30;chip(touchUI?L.toMark:L.toMarkKey,x,y,18,z); // never over the mark, nor over the snowball
+  if(touchUI){const e=clamp(time*.8%1*1.7,0,1),k=e*e*(3-2*e)*STICK,ox=pad?pad.ax:W/2,oy=pad?pad.ay:H-92;hand(clamp(ox+ux*k,20,W-46),clamp(oy+uy*k,20,H-56),1.05)}else keycaps(W/2,H-50,ux,uy)
 }
 function controls(){ // the stick waits at the bottom and jumps to wherever the thumb lands
   if(S!=='play'&&S!=='title')return;
   if(touchUI||pad){const x=pad?pad.ax:W/2,y=pad?pad.ay:H-92,kx=pad?pad.kx:0,ky=pad?pad.ky:0,snow=P.cd>0;g.globalAlpha=pad?.5:run.stage>2?.2:.4;ell(x,y,STICK+8,STICK+8,pad?null:'rgba(20,28,60,.2)','rgba(255,246,230,.7)',pad?1.8:2.5);ell(x,y,DEAD+8,DEAD+8,null,'rgba(255,246,230,.45)',1.5);
     if(P.cd>0&&run.phase==='fight'){g.beginPath();g.arc(x,y,STICK+8,-Math.PI/2,-Math.PI/2+TAU*(1-P.cd/P.cdMax));g.globalAlpha=.9;path(0,null,'#ff5a45',5);g.globalAlpha=.5}
     if(pad)g.globalAlpha=.62;ell(x+kx,y+ky,pad?14:17,pad?14:17,snow?'#c9d6ee':C.paper,'#cdb48c',2.5);g.globalAlpha=1}
-  if(S==='play'&&!touchUI&&run.stage<2)txt(L.keys,W/2,H-14,12,C.paper,{o:C.ink,ow:3});
+  if(S==='play'&&!touchUI&&run.stage<2&&!(run.tut&&run.show))txt(L.keys,W/2,H-14,12,C.paper,{o:C.ink,ow:3});
 }
 function hud(){
   const y=safeTop+10,n=foes.length+run.queue.length,o={o:'#121a38',ow:4};
@@ -92,7 +107,7 @@ function hud(){
   const low=boss||time-cut.at<cut.d; // while a splash is up, words go under it
   if(run.zone.to&&run.phase==='fight'){ // the snow is coming: where to go and how long is left
     const z=run.zone,[u,v]=inYard(P.x,P.y,1,z.to),out=hyp(u-P.x,v-P.y)>2,s=out?L.zoneIn:L.zoneOk;g.font=`900 17px ${FONT}`;const w=g.measureText(s).width+34,yy=low?H*.425:H*.2-20,x=(W-w)/2;patch(x,yy,w,42,14,out?'#ffe08a':C.paper,out?'#d9a93c':'#dcc7a2');txt(s,W/2,yy+17,17,C.ink);rr(x+18,yy+30,w-36,4,2,'rgba(58,42,34,.18)');const f=z.shut?0:clamp(z.warn/WARN,0,1);if(f>.02)rr(x+18,yy+30,(w-36)*f,4,2,C.red)}
-  else if((run.tut||run.laneTip>0||run.redHint>0||run.tip>0||run.fanTip>0||run.yzTip>0&&run.yz)&&run.phase==='fight'){const s=run.tut===1?L.hold:run.tut===2?P.cd>0||run.lh>0?L.lockHint:L.relRun:run.laneTip>0?L.laneTip:run.redHint>0?L.redHint:run.tip>0?L.perfTip:run.fanTip>0?L.fanTip:L.yzTip;g.font=`900 18px ${FONT}`;const w=Math.min(W-24,g.measureText(s).width+32),yy=low?H*.425:H*.2-20;if(!banner){patch((W-w)/2,yy,w,40,14);txt(s,W/2,yy+20.5,18,C.ink,{max:w-20})}}
+  else if((run.tut&&run.aided&&!run.teach&&lesson()||run.laneTip>0||run.redHint>0||run.tip>0||run.fanTip>0||run.yzTip>0&&run.yz)&&run.phase==='fight'){const s=run.tut?touchUI?L.relRun:L.relRunKey:run.laneTip>0?L.laneTip:run.redHint>0?L.redHint:run.tip>0?L.perfTip:run.fanTip>0?L.fanTip:L.yzTip;g.font=`900 18px ${FONT}`;const w=Math.min(W-24,g.measureText(s).width+32),yy=low?H*(run.tut?.31:.425):H*.2-20;if(!banner){patch((W-w)/2,yy,w,40,14);txt(s,W/2,yy+20.5,18,C.ink,{max:w-20})}}
   if(run.phase==='clear'&&tally&&S!=='draft'&&S!=='end'){const t0=run.pt-clearT(),yy=H*(isBoss()?.76:.3),n=tally.length;tally.forEach(([k,val],i)=>{const e=clamp((t0-i*.13)/.1,0,1);if(!e)return;const y=yy+i*34,z=1+(1-e)*.5;g.globalAlpha=e;patch(56,y-15,W-112,30,10);txt(k,74,y+.5,15,C.ink,{al:'left',max:150});txt('+'+fmt(val),W-74,y+.5,17*z,'#a5161a',{al:'right'});g.globalAlpha=1})}
   if(banner&&S!=='draft'&&S!=='pause'){const t=banner.t,a=Math.min(1,t/.18,(banner.d-t)/.25),yy=H*(boss?.74:banner.who&&banner.who.length?.36:.3);g.globalAlpha=a;const sp=lang==='zh'||lang==='ja'?'、':', ',nm=boss?[]:(banner.a||'').split(sp).filter(Boolean),two=nm.length>2;patch(34,yy-46,W-68,two?96:88,20); // the names are the joke, so the names are big
     txt(boss?L.ding+(banner.tw?' · '+banner.tw:''):nm.length?banner.b+(banner.tw?' · '+banner.tw:''):banner.tw||banner.top,W/2,yy-24,16,'#a5161a',{max:W-100});

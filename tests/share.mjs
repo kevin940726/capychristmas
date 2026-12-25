@@ -1,6 +1,6 @@
 // sharing gives the picture: node share.mjs
 import {open} from './h.mjs';let bad=0;const ok=(n,v,x='')=>{console.log(v?'PASS':'FAIL',n,x);if(!v)bad++};
-const die=p=>p.evaluate(()=>{localStorage.setItem('capy_tut4','true');G.begin();G.P.hp=1;for(let i=0;i<120*40&&G.S==='play';i++)G.step(1/120)});
+const die=p=>p.evaluate(()=>{localStorage.setItem('capy_tut5','true');G.begin();G.P.hp=1;for(let i=0;i<120*40&&G.S==='play';i++)G.step(1/120)});
 const clip=p=>p.evaluate(async()=>{const o=[];for(const i of await navigator.clipboard.read())for(const t of i.types){const b=await i.getType(t);o.push([t,b.size,t.startsWith('image')?await createImageBitmap(b).then(m=>m.width+'x'+m.height):await b.text()])}return o});
 const say=p=>p.evaluate(()=>document.getElementById('shareSay').textContent),up=p=>p.evaluate(()=>document.getElementById('shareOv').classList.contains('on')),menu=p=>p.evaluate(()=>['shareImg','gl'].map(i=>document.getElementById(i).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))));
 { // a computer

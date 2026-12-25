@@ -1,6 +1,6 @@
 window.bot5=(kind,seed,maxT=900)=>{
  const cfg={beginner:{sd:.065,lapse:.1,red:.2,lag:.5,ar:18},casual:{sd:.048,lapse:.06,red:.1,lag:.38,ar:15},good:{sd:.034,lapse:.03,red:.04,lag:.3,ar:12},expert:{sd:.023,lapse:.012,red:.015,lag:.24,ar:9},ace:{sd:.014,lapse:.005,red:.005,lag:.2,ar:7},still:{sd:.034,lapse:.03,red:.05,lag:99,ar:9,still:1},spam:{spam:.14,lag:.3,ar:12}}[kind];
- localStorage.setItem('capy_tut4','true');const start=window.START||'';localStorage.setItem('capy_red','true');G.begin();G.setSeed(seed);for(const x of start.split(' ').filter(Boolean)){const k=x.slice(0,-1),n=+x.slice(-1);G.run.up[k]=n;if(k==='yuzu'){G.P.hp+=n;G.P.maxHp+=n}}let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647,gs=()=>(r()+r()+r()+r()+r()+r()-3)*1.41;
+ localStorage.setItem('capy_tut5','true');const start=window.START||'';localStorage.setItem('capy_red','true');G.begin();G.setSeed(seed);for(const x of start.split(' ').filter(Boolean)){const k=x.slice(0,-1),n=+x.slice(-1);G.run.up[k]=n;if(k==='yuzu'){G.P.hp+=n;G.P.maxHp+=n}}let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647,gs=()=>(r()+r()+r()+r()+r()+r()-3)*1.41;
  let stillT=0,nn=0,fT=0,sT=0,first=0,backs=0,t=0,st=0,t0=0,think=0,sp=0,dir=-1,lastTap=-1,hold=0,h0=3,n0=0,f0=0,froze=0,thrown=0,moved=0;const plan=new Map(),seen=new Map(),at=[],log=[],dt=1/120,cnt=new Set();
  const near0=(inc,P)=>inc[0]&&!inc[0][1].red&&inc[0][0]<.14&&P.cd<=0;const go=(x,y)=>(Math.round(Math.atan2(y-G.P.y,x-G.P.x)/(Math.PI/4))+8)%8;
  while(t<maxT){
